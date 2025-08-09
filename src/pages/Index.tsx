@@ -1,12 +1,12 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import CropAnalyzer from '@/components/CropAnalyzer';
 import { Leaf, Shield, Zap, Users, ChevronRight, Camera, Brain, TrendingUp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import heroBackground from '@/assets/hero-background.jpg';
 
 const Index = () => {
-  const [showAnalyzer, setShowAnalyzer] = React.useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
@@ -39,7 +39,7 @@ const Index = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
               size="lg"
-              onClick={() => setShowAnalyzer(true)}
+              onClick={() => navigate('/crop-analysis')}
               className="bg-white text-agricultural hover:bg-white/90 font-semibold px-8 py-4 text-lg shadow-lg"
             >
               <Camera className="mr-2 h-5 w-5" />
@@ -74,29 +74,6 @@ const Index = () => {
       </section>
 
       {/* Main Content */}
-      {showAnalyzer ? (
-        <section className="py-16">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="text-center mb-12">
-              <Button 
-                variant="ghost" 
-                onClick={() => setShowAnalyzer(false)}
-                className="mb-6 text-agricultural hover:bg-agricultural-light"
-              >
-                ← Back to Home
-              </Button>
-              <h2 className="text-3xl md:text-4xl font-bold text-agricultural mb-4">
-                Crop Disease Detection
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Upload an image of your crop and get instant AI-powered analysis with personalized treatment recommendations
-              </p>
-            </div>
-            <CropAnalyzer />
-          </div>
-        </section>
-      ) : (
-        <>
           {/* Features Section */}
           <section className="py-20 px-6 bg-agricultural-light/10">
             <div className="max-w-6xl mx-auto">
@@ -200,7 +177,7 @@ const Index = () => {
                     </CardHeader>
                     <CardContent>
                       <Button 
-                        onClick={() => setShowAnalyzer(true)}
+                        onClick={() => navigate('/crop-analysis')}
                         className="w-full bg-gradient-to-r from-agricultural to-accent hover:opacity-90 text-white font-semibold py-3"
                       >
                         <Camera className="mr-2 h-5 w-5" />
@@ -212,8 +189,6 @@ const Index = () => {
               </div>
             </div>
           </section>
-        </>
-      )}
 
       {/* Footer */}
       <footer className="bg-agricultural text-agricultural-foreground py-12 px-6">
