@@ -14,7 +14,204 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      commercial_products: {
+        Row: {
+          active_ingredients: string[] | null
+          amazon_link: string | null
+          application_method: string | null
+          bigbasket_link: string | null
+          brand: string | null
+          created_at: string
+          disease_id: string | null
+          effectiveness_rating: number | null
+          flipkart_link: string | null
+          id: string
+          price_inr: number | null
+          product_name: string
+          updated_at: string
+          volume_size: string | null
+        }
+        Insert: {
+          active_ingredients?: string[] | null
+          amazon_link?: string | null
+          application_method?: string | null
+          bigbasket_link?: string | null
+          brand?: string | null
+          created_at?: string
+          disease_id?: string | null
+          effectiveness_rating?: number | null
+          flipkart_link?: string | null
+          id?: string
+          price_inr?: number | null
+          product_name: string
+          updated_at?: string
+          volume_size?: string | null
+        }
+        Update: {
+          active_ingredients?: string[] | null
+          amazon_link?: string | null
+          application_method?: string | null
+          bigbasket_link?: string | null
+          brand?: string | null
+          created_at?: string
+          disease_id?: string | null
+          effectiveness_rating?: number | null
+          flipkart_link?: string | null
+          id?: string
+          price_inr?: number | null
+          product_name?: string
+          updated_at?: string
+          volume_size?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_products_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crop_analyses: {
+        Row: {
+          analysis_result: Json | null
+          confidence_score: number | null
+          created_at: string
+          detected_disease_id: string | null
+          id: string
+          image_url: string | null
+          severity: string | null
+          user_id: string | null
+        }
+        Insert: {
+          analysis_result?: Json | null
+          confidence_score?: number | null
+          created_at?: string
+          detected_disease_id?: string | null
+          id?: string
+          image_url?: string | null
+          severity?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          analysis_result?: Json | null
+          confidence_score?: number | null
+          created_at?: string
+          detected_disease_id?: string | null
+          id?: string
+          image_url?: string | null
+          severity?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crop_analyses_detected_disease_id_fkey"
+            columns: ["detected_disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crop_types: {
+        Row: {
+          common_diseases: string[] | null
+          created_at: string
+          id: string
+          name: string
+          scientific_name: string | null
+        }
+        Insert: {
+          common_diseases?: string[] | null
+          created_at?: string
+          id?: string
+          name: string
+          scientific_name?: string | null
+        }
+        Update: {
+          common_diseases?: string[] | null
+          created_at?: string
+          id?: string
+          name?: string
+          scientific_name?: string | null
+        }
+        Relationships: []
+      }
+      diseases: {
+        Row: {
+          affected_crops: string[] | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          severity_levels: string[] | null
+          symptoms: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          affected_crops?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          severity_levels?: string[] | null
+          symptoms?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          affected_crops?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          severity_levels?: string[] | null
+          symptoms?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      natural_treatments: {
+        Row: {
+          application_frequency: string | null
+          created_at: string
+          disease_id: string | null
+          effectiveness_rating: number | null
+          id: string
+          ingredients: string[] | null
+          instructions: string | null
+          treatment_name: string
+        }
+        Insert: {
+          application_frequency?: string | null
+          created_at?: string
+          disease_id?: string | null
+          effectiveness_rating?: number | null
+          id?: string
+          ingredients?: string[] | null
+          instructions?: string | null
+          treatment_name: string
+        }
+        Update: {
+          application_frequency?: string | null
+          created_at?: string
+          disease_id?: string | null
+          effectiveness_rating?: number | null
+          id?: string
+          ingredients?: string[] | null
+          instructions?: string | null
+          treatment_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "natural_treatments_disease_id_fkey"
+            columns: ["disease_id"]
+            isOneToOne: false
+            referencedRelation: "diseases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
