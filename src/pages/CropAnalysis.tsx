@@ -1,44 +1,47 @@
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Upload, Camera, Leaf, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft, Languages, ExternalLink } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Upload, Camera, Video, Leaf, ShoppingCart, Download, AlertTriangle, CheckCircle, Globe, ArrowLeft } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from 'react-router-dom';
-import diseaseImage from '@/assets/disease-sample.jpg';
-
-interface ProductPrice {
-  platform: string;
-  price: number;
-  url: string;
-  availability: string;
-}
+import { supabase } from "@/integrations/supabase/client";
 
 interface DiagnosisResult {
   disease: string;
   confidence: number;
-  severity: 'mild' | 'moderate' | 'severe';
-  pathogen: string;
+  severity: 'Low' | 'Medium' | 'High';
+  crop_type: string;
   symptoms: string[];
-  naturalRemedies: Array<{
-    name: string;
+  description: string;
+  natural_treatments: {
+    id: string;
+    treatment_name: string;
     ingredients: string[];
     instructions: string;
-  }>;
-  chemicalSolutions: Array<{
-    name: string;
-    activeIngredient: string;
-    manufacturer: string;
-    prices: ProductPrice[];
-  }>;
+    effectiveness_rating: number;
+    application_frequency: string;
+  }[];
+  commercial_products: {
+    id: string;
+    product_name: string;
+    brand: string;
+    price_inr: number;
+    volume_size: string;
+    effectiveness_rating: number;
+    amazon_link: string;
+    flipkart_link: string;
+    bigbasket_link: string;
+  }[];
 }
 
 const CropAnalysis = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string>('');
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
-  const [isTranslating, setIsTranslating] = useState<{[key: string]: boolean}>({});
+  const [translatedSections, setTranslatedSections] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -54,125 +57,165 @@ const CropAnalysis = () => {
     }
   };
 
-  const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file && file.type.startsWith('video/')) {
-      setSelectedImage(file);
-      // For video, we'll show a video preview or placeholder
-      const videoURL = URL.createObjectURL(file);
-      setImagePreview(videoURL);
-    }
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
   };
 
   const analyzeCrop = async () => {
-    if (!selectedImage) {
-      toast({
-        title: "No file selected",
-        description: "Please upload an image or video of your crop to analyze.",
-        variant: "destructive",
-      });
-      return;
-    }
+    if (!selectedImage) return;
 
     setIsAnalyzing(true);
     
-    // Simulate AI analysis delay
-    setTimeout(() => {
-      // Mock diagnosis result with INR prices
-      const mockDiagnosis: DiagnosisResult = {
-        disease: "Early Blight (Alternaria solani)",
-        confidence: 92,
-        severity: "moderate",
-        pathogen: "Alternaria solani",
-        symptoms: [
-          "Brown spots with concentric rings on leaves",
-          "Yellowing around affected areas",
-          "Premature leaf drop",
-          "Reduced fruit quality"
-        ],
-        naturalRemedies: [
-          {
-            name: "Baking Soda Spray",
-            ingredients: ["1 tsp baking soda", "1 quart water", "2-3 drops dish soap"],
-            instructions: "Mix ingredients and spray on affected areas every 7-10 days. Apply in early morning or evening."
-          },
-          {
-            name: "Neem Oil Treatment",
-            ingredients: ["2 tbsp neem oil", "1 tsp mild soap", "1 quart water"],
-            instructions: "Combine ingredients and spray thoroughly on all plant surfaces. Repeat every 7 days."
-          }
-        ],
-        chemicalSolutions: [
-          {
-            name: "Copper Fungicide",
-            activeIngredient: "Copper sulfate",
-            manufacturer: "Bonide",
-            prices: [
-              { platform: "Amazon", price: 1099, url: "https://amazon.in", availability: "In Stock" },
-              { platform: "Flipkart", price: 1149, url: "https://flipkart.com", availability: "In Stock" },
-              { platform: "BigBasket", price: 1079, url: "https://bigbasket.com", availability: "Limited Stock" }
-            ]
-          },
-          {
-            name: "Chlorothalonil Spray",
-            activeIngredient: "Chlorothalonil",
-            manufacturer: "Ortho",
-            prices: [
-              { platform: "Amazon", price: 1549, url: "https://amazon.in", availability: "In Stock" },
-              { platform: "Flipkart", price: 1599, url: "https://flipkart.com", availability: "In Stock" },
-              { platform: "Grofers", price: 1529, url: "https://grofers.com", availability: "In Stock" }
-            ]
-          }
-        ]
-      };
+    try {
+      // Convert image to base64
+      const imageBase64 = await fileToBase64(selectedImage);
       
-      setDiagnosis(mockDiagnosis);
-      setIsAnalyzing(false);
+      // Call the edge function for disease detection
+      const { data, error } = await supabase.functions.invoke('crop-disease-detection', {
+        body: { imageBase64 }
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      const diagnosisResult: DiagnosisResult = {
+        disease: data.disease,
+        confidence: data.confidence,
+        severity: data.severity,
+        crop_type: data.crop_type,
+        symptoms: data.symptoms,
+        description: data.description,
+        natural_treatments: data.natural_treatments || [],
+        commercial_products: data.commercial_products || []
+      };
+
+      setDiagnosis(diagnosisResult);
       
       toast({
-        title: "Analysis Complete",
-        description: "Your crop has been successfully analyzed!",
+        title: "Analysis Complete!",
+        description: `Disease detected: ${diagnosisResult.disease} with ${diagnosisResult.confidence}% confidence`,
       });
-    }, 3000);
+    } catch (error) {
+      console.error('Analysis error:', error);
+      toast({
+        title: "Analysis Failed",
+        description: "Please try again with a different image.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
-  const handleTranslate = async (section: string) => {
-    setIsTranslating(prev => ({ ...prev, [section]: true }));
-    
-    // Simulate translation delay
-    setTimeout(() => {
-      setIsTranslating(prev => ({ ...prev, [section]: false }));
-      toast({
-        title: "Translation Complete",
-        description: `${section} has been translated to Hindi`,
+  const translateText = async (text: string, targetLanguage: string, sectionKey: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('translate-text', {
+        body: { 
+          text: text,
+          targetLanguage: targetLanguage 
+        }
       });
-    }, 2000);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      setTranslatedSections(prev => ({
+        ...prev,
+        [sectionKey]: data.translatedText
+      }));
+
+      toast({
+        title: "Translation Complete!",
+        description: `Text translated to ${targetLanguage}`,
+      });
+    } catch (error) {
+      console.error('Translation error:', error);
+      toast({
+        title: "Translation Failed",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'mild': return 'bg-success';
-      case 'moderate': return 'bg-warning';
-      case 'severe': return 'bg-destructive';
-      default: return 'bg-muted';
+      case 'Low': return 'bg-green-500';
+      case 'Medium': return 'bg-yellow-500';
+      case 'High': return 'bg-red-500';
+      default: return 'bg-gray-500';
     }
   };
 
-  const formatPrice = (price: number) => `₹${price.toLocaleString('en-IN')}`;
+  const getSeverityVariant = (severity: string) => {
+    switch (severity) {
+      case 'Low': return 'default';
+      case 'Medium': return 'secondary';
+      case 'High': return 'destructive';
+      default: return 'outline';
+    }
+  };
 
-  const getBestPrice = (prices: ProductPrice[]) => {
-    return prices.reduce((min, current) => current.price < min.price ? current : min);
+  const downloadReport = () => {
+    if (!diagnosis) return;
+    
+    const reportContent = `
+Crop Disease Analysis Report
+==========================
+
+Disease: ${diagnosis.disease}
+Confidence: ${diagnosis.confidence}%
+Severity: ${diagnosis.severity}
+Crop Type: ${diagnosis.crop_type}
+
+Description:
+${diagnosis.description}
+
+Symptoms:
+${diagnosis.symptoms.map(s => `• ${s}`).join('\n')}
+
+Natural Treatments:
+${diagnosis.natural_treatments.map(t => `
+• ${t.treatment_name}
+  Ingredients: ${t.ingredients?.join(', ') || 'Not specified'}
+  Instructions: ${t.instructions}
+  Frequency: ${t.application_frequency}
+`).join('\n')}
+
+Commercial Products:
+${diagnosis.commercial_products.map(p => `
+• ${p.product_name} by ${p.brand}
+  Price: ₹${p.price_inr}
+  Volume: ${p.volume_size}
+  Rating: ${p.effectiveness_rating}/5
+`).join('\n')}
+    `;
+
+    const blob = new Blob([reportContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `crop-analysis-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-agricultural text-agricultural-foreground py-4 px-6">
+      <header className="bg-primary text-primary-foreground py-4 px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Button 
             variant="ghost" 
             onClick={() => navigate('/')}
-            className="text-agricultural-foreground hover:bg-agricultural-foreground/10"
+            className="text-primary-foreground hover:bg-primary-foreground/10"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Home
@@ -186,14 +229,14 @@ const CropAnalysis = () => {
 
       <div className="max-w-4xl mx-auto p-6 space-y-8">
         {/* Upload Section */}
-        <Card className="border-2 border-dashed border-agricultural-light bg-gradient-to-br from-card to-agricultural-light/10">
+        <Card className="border-2 border-dashed">
           <CardHeader className="text-center">
-            <CardTitle className="flex items-center justify-center gap-2 text-agricultural">
+            <CardTitle className="flex items-center justify-center gap-2">
               <Camera className="h-6 w-6" />
               Upload Crop Image or Video
             </CardTitle>
             <CardDescription>
-              Take a clear photo/video of affected leaves or upload existing files for AI-powered disease detection
+              Take a clear photo or video of affected leaves for AI-powered disease detection
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -202,34 +245,17 @@ const CropAnalysis = () => {
                 <div>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,video/*"
                     onChange={handleImageUpload}
                     className="hidden"
-                    id="image-upload"
+                    id="file-upload"
                   />
                   <label
-                    htmlFor="image-upload"
-                    className="cursor-pointer flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-agricultural/30 rounded-lg hover:border-agricultural/50 transition-colors bg-agricultural-light/20 hover:bg-agricultural-light/30"
+                    htmlFor="file-upload"
+                    className="cursor-pointer flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-muted-foreground/30 rounded-lg hover:border-primary/50 transition-colors"
                   >
-                    <Upload className="h-8 w-8 text-agricultural/60 mb-2" />
-                    <span className="text-agricultural/80 font-medium text-sm">Upload Image</span>
-                  </label>
-                </div>
-                
-                <div>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    onChange={handleVideoUpload}
-                    className="hidden"
-                    id="video-upload"
-                  />
-                  <label
-                    htmlFor="video-upload"
-                    className="cursor-pointer flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-agricultural/30 rounded-lg hover:border-agricultural/50 transition-colors bg-agricultural-light/20 hover:bg-agricultural-light/30"
-                  >
-                    <Camera className="h-8 w-8 text-agricultural/60 mb-2" />
-                    <span className="text-agricultural/80 font-medium text-sm">Upload Video</span>
+                    <Upload className="h-8 w-8 text-muted-foreground mb-2" />
+                    <span className="text-muted-foreground font-medium text-sm">Upload Image/Video</span>
                   </label>
                 </div>
               </div>
@@ -255,7 +281,7 @@ const CropAnalysis = () => {
               <Button 
                 onClick={analyzeCrop}
                 disabled={!selectedImage || isAnalyzing}
-                className="bg-gradient-to-r from-agricultural to-accent hover:opacity-90 text-agricultural-foreground font-semibold px-8 py-3 shadow-agricultural"
+                className="px-8 py-3"
               >
                 {isAnalyzing ? (
                   <>
@@ -276,48 +302,57 @@ const CropAnalysis = () => {
         {/* Diagnosis Results */}
         {diagnosis && (
           <div className="space-y-6">
-            <Card className="shadow-card bg-gradient-to-br from-card to-agricultural-light/5">
+            <Card>
               <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2 text-agricultural">
+                <div className="flex justify-between items-center">
+                  <CardTitle className="flex items-center gap-2">
                     <AlertTriangle className="h-6 w-6" />
                     Diagnosis Results
                   </CardTitle>
-                  <div className="flex items-center gap-2">
-                    <Badge className={`${getSeverityColor(diagnosis.severity)} text-white`}>
-                      {diagnosis.severity} severity
-                    </Badge>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleTranslate('Diagnosis Results')}
-                      disabled={isTranslating['Diagnosis Results']}
-                      className="border-agricultural text-agricultural hover:bg-agricultural-light"
-                    >
-                      <Languages className="h-4 w-4 mr-1" />
-                      {isTranslating['Diagnosis Results'] ? 'Translating...' : 'Translate'}
-                    </Button>
-                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => translateText(
+                      `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
+                      'Hindi', 
+                      'disease'
+                    )}
+                  >
+                    <Globe className="w-4 h-4 mr-2" />
+                    Translate
+                  </Button>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="font-semibold text-agricultural mb-2">Disease Identified</h3>
-                    <p className="text-lg font-medium">{diagnosis.disease}</p>
-                    <p className="text-muted-foreground">Confidence: {diagnosis.confidence}%</p>
-                    <p className="text-sm text-muted-foreground mt-2">
-                      Causal Agent: <span className="font-medium">{diagnosis.pathogen}</span>
-                    </p>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="text-lg font-semibold text-destructive mb-2">
+                        Disease Detected: {translatedSections['disease'] || diagnosis.disease}
+                      </h3>
+                      <div className="flex gap-2 mb-4">
+                        <Badge variant="outline">
+                          Confidence: {diagnosis.confidence}%
+                        </Badge>
+                        <Badge variant={getSeverityVariant(diagnosis.severity)}>
+                          Severity: {diagnosis.severity}
+                        </Badge>
+                        <Badge variant="outline">
+                          Crop: {diagnosis.crop_type}
+                        </Badge>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-agricultural mb-2">Key Symptoms</h3>
-                    <ul className="space-y-1">
+
+                  <div className="bg-muted p-4 rounded-lg">
+                    <h4 className="font-medium mb-2">Description:</h4>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {translatedSections['description'] || diagnosis.description}
+                    </p>
+                    <h4 className="font-medium mb-2">Symptoms Identified:</h4>
+                    <ul className="list-disc list-inside space-y-1">
                       {diagnosis.symptoms.map((symptom, index) => (
-                        <li key={index} className="flex items-start gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-success mt-0.5 flex-shrink-0" />
-                          {symptom}
-                        </li>
+                        <li key={index} className="text-sm text-muted-foreground">{symptom}</li>
                       ))}
                     </ul>
                   </div>
@@ -325,149 +360,148 @@ const CropAnalysis = () => {
               </CardContent>
             </Card>
 
-            {/* Treatment Recommendations */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Natural Remedies */}
-              <Card className="shadow-card">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-success">
-                      <Leaf className="h-5 w-5" />
-                      Natural Solutions
-                    </CardTitle>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleTranslate('Natural Solutions')}
-                      disabled={isTranslating['Natural Solutions']}
-                      className="border-success text-success hover:bg-success/10"
-                    >
-                      <Languages className="h-4 w-4 mr-1" />
-                      {isTranslating['Natural Solutions'] ? 'Translating...' : 'Translate'}
-                    </Button>
-                  </div>
-                  <CardDescription>Organic and sustainable treatment options</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {diagnosis.naturalRemedies.map((remedy, index) => (
-                    <div key={index} className="p-4 rounded-lg bg-agricultural-light/20 border border-agricultural-light">
-                      <h4 className="font-semibold text-agricultural mb-2">{remedy.name}</h4>
-                      <div className="space-y-2 text-sm">
+            {/* Natural Solutions */}
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="font-medium">Natural Solutions</h4>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => translateText(
+                      diagnosis.natural_treatments.map(t => 
+                        `${t.treatment_name}: ${t.instructions}`
+                      ).join('\n'), 
+                      'Hindi', 
+                      'natural_solutions'
+                    )}
+                  >
+                    <Globe className="w-4 h-4 mr-2" />
+                    Translate
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {diagnosis.natural_treatments.length > 0 ? diagnosis.natural_treatments.map((treatment, index) => (
+                    <div key={index} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <h5 className="font-medium">{treatment.treatment_name}</h5>
+                        <div className="flex">
+                          {[...Array(5)].map((_, i) => (
+                            <CheckCircle 
+                              key={i} 
+                              className={`w-4 h-4 ${i < treatment.effectiveness_rating ? 'text-green-500' : 'text-gray-300'}`} 
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
                         <div>
-                          <span className="font-medium">Ingredients: </span>
-                          {remedy.ingredients.join(', ')}
+                          <span className="font-medium text-sm">Ingredients: </span>
+                          <span className="text-sm text-muted-foreground">{treatment.ingredients?.join(', ') || 'Not specified'}</span>
                         </div>
                         <div>
-                          <span className="font-medium">Instructions: </span>
-                          {remedy.instructions}
+                          <span className="font-medium text-sm">Instructions: </span>
+                          <span className="text-sm text-muted-foreground">
+                            {translatedSections['natural_solutions']?.includes(treatment.treatment_name) ? 
+                              translatedSections['natural_solutions'] : treatment.instructions}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-medium text-sm">Frequency: </span>
+                          <span className="text-sm text-muted-foreground">{treatment.application_frequency}</span>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Chemical Solutions */}
-              <Card className="shadow-card">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-warning">
-                      <ShoppingCart className="h-5 w-5" />
-                      Commercial Products
-                    </CardTitle>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleTranslate('Commercial Products')}
-                      disabled={isTranslating['Commercial Products']}
-                      className="border-warning text-warning hover:bg-warning/10"
-                    >
-                      <Languages className="h-4 w-4 mr-1" />
-                      {isTranslating['Commercial Products'] ? 'Translating...' : 'Translate'}
-                    </Button>
-                  </div>
-                  <CardDescription>Proven chemical treatments with price comparison</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {diagnosis.chemicalSolutions.map((solution, index) => {
-                    const bestPrice = getBestPrice(solution.prices);
-                    return (
-                      <div key={index} className="p-4 rounded-lg bg-earth-light/30 border border-earth-light">
-                        <div className="flex justify-between items-start mb-3">
-                          <div>
-                            <h4 className="font-semibold text-earth">{solution.name}</h4>
-                            <div className="space-y-1 text-sm text-muted-foreground">
-                              <p>Active: {solution.activeIngredient}</p>
-                              <p>Manufacturer: {solution.manufacturer}</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="text-sm text-muted-foreground">Best Price</p>
-                            <p className="font-bold text-agricultural text-lg">{formatPrice(bestPrice.price)}</p>
-                            <p className="text-xs text-success">{bestPrice.platform}</p>
-                          </div>
-                        </div>
-                        
-                        {/* Price Comparison */}
-                        <div className="space-y-2 mb-3">
-                          <h5 className="text-sm font-medium text-earth">Price Comparison:</h5>
-                          <div className="grid grid-cols-1 gap-2">
-                            {solution.prices.map((price, priceIndex) => (
-                              <div key={priceIndex} className="flex justify-between items-center p-2 bg-white/50 rounded text-xs">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium">{price.platform}</span>
-                                  <span className={`px-2 py-1 rounded text-xs ${
-                                    price.availability === 'In Stock' ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'
-                                  }`}>
-                                    {price.availability}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-bold">{formatPrice(price.price)}</span>
-                                  <Button 
-                                    size="sm" 
-                                    variant="outline"
-                                    className="h-6 px-2 text-xs"
-                                    onClick={() => window.open(price.url, '_blank')}
-                                  >
-                                    <ExternalLink className="h-3 w-3 mr-1" />
-                                    Buy
-                                  </Button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                        
-                        <Button 
-                          className="w-full bg-earth hover:bg-earth/90 text-white"
-                          onClick={() => window.open(bestPrice.url, '_blank')}
-                        >
-                          <ShoppingCart className="h-4 w-4 mr-2" />
-                          Buy Best Price - {formatPrice(bestPrice.price)}
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Download Report */}
-            <Card className="shadow-card">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-agricultural">Diagnostic Report</h3>
-                    <p className="text-muted-foreground text-sm">Download a comprehensive PDF report for your records</p>
-                  </div>
-                  <Button variant="outline" className="border-agricultural text-agricultural hover:bg-agricultural-light">
-                    <Download className="h-4 w-4 mr-2" />
-                    Download Report
-                  </Button>
+                  )) : (
+                    <p className="text-sm text-muted-foreground">No natural treatments available for this disease.</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
+
+            {/* Commercial Products */}
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="font-medium">Commercial Products</h4>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => translateText(
+                      diagnosis.commercial_products.map(p => 
+                        `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
+                      ).join('\n'), 
+                      'Hindi', 
+                      'commercial_products'
+                    )}
+                  >
+                    <Globe className="w-4 h-4 mr-2" />
+                    Translate
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {diagnosis.commercial_products.length > 0 ? diagnosis.commercial_products.map((product, index) => (
+                    <div key={index} className="border rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <h5 className="font-medium">
+                            {translatedSections['commercial_products']?.includes(product.product_name) ? 
+                              translatedSections['commercial_products'].split('\n')[index] : product.product_name}
+                          </h5>
+                          <p className="text-sm text-muted-foreground">by {product.brand}</p>
+                          <p className="text-xs text-muted-foreground">{product.volume_size}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-primary">₹{product.price_inr}</div>
+                          <div className="flex">
+                            {[...Array(5)].map((_, i) => (
+                              <CheckCircle 
+                                key={i} 
+                                className={`w-4 h-4 ${i < product.effectiveness_rating ? 'text-green-500' : 'text-gray-300'}`} 
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                        <Button size="sm" variant="outline" asChild className="flex-1">
+                          <a href={product.amazon_link} target="_blank" rel="noopener noreferrer">
+                            <ShoppingCart className="w-4 h-4 mr-2" />
+                            Amazon
+                          </a>
+                        </Button>
+                        <Button size="sm" variant="outline" asChild className="flex-1">
+                          <a href={product.flipkart_link} target="_blank" rel="noopener noreferrer">
+                            <ShoppingCart className="w-4 h-4 mr-2" />
+                            Flipkart
+                          </a>
+                        </Button>
+                        <Button size="sm" variant="outline" asChild className="flex-1">
+                          <a href={product.bigbasket_link} target="_blank" rel="noopener noreferrer">
+                            <ShoppingCart className="w-4 h-4 mr-2" />
+                            BigBasket
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                  )) : (
+                    <p className="text-sm text-muted-foreground">No commercial products available for this disease.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Download Report */}
+            <div className="flex justify-center">
+              <Button onClick={downloadReport} variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Download Analysis Report
+              </Button>
+            </div>
           </div>
         )}
       </div>
