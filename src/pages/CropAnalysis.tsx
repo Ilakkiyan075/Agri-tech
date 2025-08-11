@@ -222,7 +222,7 @@ ${diagnosis.commercial_products.map(p => `
           </Button>
           <div className="flex items-center gap-2">
             <Leaf className="h-6 w-6" />
-            <span className="text-xl font-bold">CropGuard AI</span>
+            <span className="text-xl font-bold">Greencare AI</span>
           </div>
         </div>
       </header>
@@ -241,23 +241,22 @@ ${diagnosis.commercial_products.map(p => `
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col items-center space-y-4">
-              <div className="grid grid-cols-2 gap-4 w-full">
-                <div>
-                  <input
-                    type="file"
-                    accept="image/*,video/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                    id="file-upload"
-                  />
-                  <label
-                    htmlFor="file-upload"
-                    className="cursor-pointer flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-muted-foreground/30 rounded-lg hover:border-primary/50 transition-colors"
-                  >
-                    <Upload className="h-8 w-8 text-muted-foreground mb-2" />
-                    <span className="text-muted-foreground font-medium text-sm">Upload Image/Video</span>
-                  </label>
-                </div>
+              <div className="w-full max-w-md mx-auto">
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  id="file-upload"
+                />
+                <label
+                  htmlFor="file-upload"
+                  className="cursor-pointer flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-muted-foreground/30 rounded-lg hover:border-primary/50 transition-colors bg-muted/20"
+                >
+                  <Upload className="h-12 w-12 text-muted-foreground mb-3" />
+                  <span className="text-muted-foreground font-medium text-base">Upload Image/Video</span>
+                  <span className="text-muted-foreground/70 text-sm mt-1">Drag & drop or click to browse</span>
+                </label>
               </div>
 
               {imagePreview && (
@@ -309,18 +308,32 @@ ${diagnosis.commercial_products.map(p => `
                     <AlertTriangle className="h-6 w-6" />
                     Diagnosis Results
                   </CardTitle>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => translateText(
-                      `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
-                      'Hindi', 
-                      'disease'
-                    )}
-                  >
-                    <Globe className="w-4 h-4 mr-2" />
-                    Translate
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
+                        'Tamil', 
+                        'disease'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Tamil
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
+                        'Hindi', 
+                        'disease'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Hindi
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -365,20 +378,36 @@ ${diagnosis.commercial_products.map(p => `
               <CardHeader>
                 <div className="flex justify-between items-center mb-4">
                   <h4 className="font-medium">Natural Solutions</h4>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => translateText(
-                      diagnosis.natural_treatments.map(t => 
-                        `${t.treatment_name}: ${t.instructions}`
-                      ).join('\n'), 
-                      'Hindi', 
-                      'natural_solutions'
-                    )}
-                  >
-                    <Globe className="w-4 h-4 mr-2" />
-                    Translate
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        diagnosis.natural_treatments.map(t => 
+                          `${t.treatment_name}: ${t.instructions}`
+                        ).join('\n'), 
+                        'Tamil', 
+                        'natural_solutions'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Tamil
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        diagnosis.natural_treatments.map(t => 
+                          `${t.treatment_name}: ${t.instructions}`
+                        ).join('\n'), 
+                        'Hindi', 
+                        'natural_solutions'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Hindi
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -426,20 +455,36 @@ ${diagnosis.commercial_products.map(p => `
               <CardHeader>
                 <div className="flex justify-between items-center mb-4">
                   <h4 className="font-medium">Commercial Products</h4>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => translateText(
-                      diagnosis.commercial_products.map(p => 
-                        `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
-                      ).join('\n'), 
-                      'Hindi', 
-                      'commercial_products'
-                    )}
-                  >
-                    <Globe className="w-4 h-4 mr-2" />
-                    Translate
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        diagnosis.commercial_products.map(p => 
+                          `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
+                        ).join('\n'), 
+                        'Tamil', 
+                        'commercial_products'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Tamil
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => translateText(
+                        diagnosis.commercial_products.map(p => 
+                          `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
+                        ).join('\n'), 
+                        'Hindi', 
+                        'commercial_products'
+                      )}
+                    >
+                      <Globe className="w-4 h-4 mr-2" />
+                      Hindi
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>

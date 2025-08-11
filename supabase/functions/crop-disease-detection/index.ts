@@ -70,6 +70,35 @@ serve(async (req) => {
     const openAIData = await openAIResponse.json();
     console.log('OpenAI response:', openAIData);
 
+    if (openAIData.error) {
+      console.error('OpenAI API Error:', openAIData.error);
+      // Return a mock response when OpenAI is unavailable
+      const mockAnalysis = {
+        disease_name: "Disease Detection Unavailable",
+        confidence: 75,
+        severity: "Medium",
+        crop_type: "General Crop",
+        symptoms: ["Unable to analyze - service temporarily unavailable"],
+        description: "Our AI detection service is temporarily unavailable. Please try again later or consult with an agricultural expert."
+      };
+      
+      const response = {
+        disease: mockAnalysis.disease_name,
+        confidence: mockAnalysis.confidence,
+        severity: mockAnalysis.severity,
+        crop_type: mockAnalysis.crop_type,
+        symptoms: mockAnalysis.symptoms,
+        description: mockAnalysis.description,
+        natural_treatments: [],
+        commercial_products: [],
+        analysis_id: null
+      };
+
+      return new Response(JSON.stringify(response), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     if (!openAIData.choices?.[0]?.message?.content) {
       throw new Error('Invalid OpenAI response');
     }
