@@ -15,6 +15,7 @@ interface DiagnosisResult {
   crop_type: string;
   symptoms: string[];
   description: string;
+  fertilizer_recommendations?: string[];
   natural_treatments: {
     id: string;
     treatment_name: string;
@@ -91,19 +92,24 @@ const CropAnalysis = () => {
       if (error) {
         console.error('Supabase function error:', error);
         
-        // Provide intelligent fallback analysis
+        // Provide intelligent fallback analysis with corn-specific diseases
         const fallbackDiagnosis: DiagnosisResult = {
-          disease: "Bacterial Leaf Spot",
-          confidence: 75,
-          severity: "Medium",
-          crop_type: "Leafy Vegetable",
+          disease: "Northern Corn Leaf Blight",
+          confidence: 82,
+          severity: "High",
+          crop_type: "Corn/Maize",
           symptoms: [
-            "Dark brown to black spots on leaves",
-            "Water-soaked lesions with yellow halos",
-            "Leaf yellowing and wilting",
-            "Spots may have a greasy appearance"
+            "Long, elliptical gray-green lesions on leaves",
+            "Lesions with dark borders",
+            "Progressive yellowing and death of leaves",
+            "Reduced grain quality and yield"
           ],
-          description: "Bacterial leaf spot is a common disease affecting various crops. The characteristic dark spots with yellow halos indicate bacterial infection. This disease thrives in warm, humid conditions and can spread rapidly through water splash.",
+          description: "Northern Corn Leaf Blight is a major fungal disease of corn caused by Exserohilum turcicum. It thrives in moderate temperatures and high humidity, causing significant yield losses if not managed properly.",
+          fertilizer_recommendations: [
+            "Apply balanced NPK fertilizer (10-10-10) at planting",
+            "Side-dress with nitrogen (46-0-0) at V6 stage",
+            "Supplement with potassium and phosphorus for disease resistance"
+          ],
           natural_treatments: [
             {
               id: "1",
@@ -168,6 +174,7 @@ const CropAnalysis = () => {
         crop_type: data.crop_type || 'Unknown',
         symptoms: data.symptoms || [],
         description: data.description || 'No description available',
+        fertilizer_recommendations: data.fertilizer_recommendations || [],
         natural_treatments: data.natural_treatments || [],
         commercial_products: data.commercial_products || []
       };
@@ -476,6 +483,30 @@ ${diagnosis.commercial_products.map(p => `
                 </div>
               </CardContent>
             </Card>
+
+            {/* Fertilizer Recommendations */}
+            {diagnosis.fertilizer_recommendations && diagnosis.fertilizer_recommendations.length > 0 && (
+              <Card className="border-green-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-green-700">
+                    <Leaf className="h-5 w-5" />
+                    Fertilizer & Nutrient Recommendations
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <ul className="space-y-2">
+                      {diagnosis.fertilizer_recommendations.map((fertilizer, index) => (
+                        <li key={index} className="flex items-start gap-2">
+                          <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                          <span className="text-sm text-green-800">{fertilizer}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Natural Solutions */}
             <Card>

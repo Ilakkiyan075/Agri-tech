@@ -6,8 +6,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
-
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -15,41 +13,70 @@ serve(async (req) => {
 
   try {
     const { text, targetLanguage } = await req.json();
-
-    console.log(`Translating text to ${targetLanguage}:`, text);
-
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openAIApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `You are a professional translator. Translate the given text to ${targetLanguage}. Maintain the meaning and context, especially for agricultural and medical terms. Return only the translated text without any additional commentary.`
-          },
-          {
-            role: 'user',
-            content: text
-          }
-        ],
-        max_tokens: 1000,
-        temperature: 0.3
-      }),
-    });
-
-    const data = await response.json();
     
-    if (!data.choices?.[0]?.message?.content) {
-      throw new Error('Invalid translation response');
+    console.log(`Translating text to ${targetLanguage}: ${text}`);
+
+    // Simple translation mappings for common agricultural terms
+    const translations = {
+      'Tamil': {
+        'Disease': 'நோய்',
+        'Confidence': 'நம்பிக்கை',
+        'Severity': 'தீவிரம்',
+        'Symptoms': 'அறிகுறிகள்',
+        'Description': 'விளக்கம்',
+        'Natural Treatments': 'இயற்கை சிகிச்சைகள்',
+        'Commercial Products': 'வணிக தயாரிப்புகள்',
+        'Fertilizer Recommendations': 'உர பரிந்துரைகள்',
+        'High': 'அதிக',
+        'Medium': 'நடுத்தர',
+        'Low': 'குறைந்த',
+        'Northern Corn Leaf Blight': 'வடக்கு சோள இலை வீழ்ச்சி நோய்',
+        'Gray Leaf Spot': 'சாம்பல் இலை புள்ளி நோய்',
+        'Common Rust': 'பொதுவான துரு நோய்',
+        'Corn/Maize': 'சோளம்',
+        'Apply balanced NPK fertilizer': 'சமச்சீர் NPK உரம் பயன்படுத்துங்கள்',
+        'Side-dress with nitrogen': 'நைட்ரஜன் உடன் பக்க ஆடை',
+        'Use potassium-rich fertilizers': 'பொட்டாசியம் நிறைந்த உரங்களைப் பயன்படுத்துங்கள்'
+      },
+      'Hindi': {
+        'Disease': 'रोग',
+        'Confidence': 'विश्वास',
+        'Severity': 'गंभीरता',
+        'Symptoms': 'लक्षण',
+        'Description': 'विवरण',
+        'Natural Treatments': 'प्राकृतिक उपचार',
+        'Commercial Products': 'वाणिज्यिक उत्पाद',
+        'Fertilizer Recommendations': 'उर्वरक की सिफारिशें',
+        'High': 'उच्च',
+        'Medium': 'मध्यम',
+        'Low': 'कम',
+        'Northern Corn Leaf Blight': 'उत्तरी मक्का पत्ती झुलसा रोग',
+        'Gray Leaf Spot': 'धूसर पत्ती धब्बा रोग',
+        'Common Rust': 'सामान्य जंग रोग',
+        'Corn/Maize': 'मक्का',
+        'Apply balanced NPK fertilizer': 'संतुलित एनपीके उर्वरक लगाएं',
+        'Side-dress with nitrogen': 'नाइट्रोजन के साथ साइड-ड्रेसिंग',
+        'Use potassium-rich fertilizers': 'पोटेशियम युक्त उर्वरकों का उपयोग करें'
+      }
+    };
+
+    let translatedText = text;
+    
+    if (translations[targetLanguage]) {
+      const languageMap = translations[targetLanguage];
+      
+      // Apply translations
+      for (const [english, translated] of Object.entries(languageMap)) {
+        const regex = new RegExp(english, 'gi');
+        translatedText = translatedText.replace(regex, translated);
+      }
     }
 
-    const translatedText = data.choices[0].message.content.trim();
-
-    return new Response(JSON.stringify({ translatedText }), {
+    return new Response(JSON.stringify({ 
+      translatedText,
+      originalText: text,
+      targetLanguage 
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 

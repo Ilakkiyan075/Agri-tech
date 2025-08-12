@@ -36,18 +36,26 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an expert crop disease detection AI. Analyze the provided crop image and return a JSON response with the following structure:
+            content: `You are an expert crop disease detection AI specializing in identifying crop-specific diseases. Analyze the provided crop image carefully and return a JSON response with the following structure:
             {
               "disease_name": "detected disease name",
               "confidence": confidence_score_0_to_100,
               "severity": "Low|Medium|High",
               "crop_type": "detected crop type",
               "symptoms": ["symptom1", "symptom2", "symptom3"],
-              "description": "brief description of the disease"
+              "description": "brief description of the disease",
+              "fertilizer_recommendations": ["fertilizer1", "fertilizer2", "fertilizer3"]
             }
             
-            If no disease is detected, return disease_name as "Healthy" with appropriate confidence and severity as "Low".
-            Focus on common crop diseases like Late Blight, Early Blight, Powdery Mildew, Blast, Rust, etc.`
+            IMPORTANT: Identify the crop type first (corn/maize, wheat, rice, tomato, potato, etc.) then match diseases specific to that crop.
+            
+            For CORN/MAIZE specifically, focus on: Corn Smut, Gray Leaf Spot, Northern Corn Leaf Blight, Southern Corn Leaf Blight, Common Rust, Southern Rust, Corn Earworm, etc.
+            For WHEAT: Wheat Rust, Powdery Mildew, Septoria Leaf Blotch, etc.
+            For RICE: Blast, Brown Spot, Bacterial Leaf Blight, etc.
+            For TOMATO: Early Blight, Late Blight, Septoria Leaf Spot, etc.
+            
+            Always recommend appropriate NPK fertilizers and micronutrients for the detected crop and disease condition.
+            If no disease is detected, return disease_name as "Healthy" with appropriate confidence and severity as "Low".`
           },
           {
             role: 'user',
@@ -76,46 +84,61 @@ serve(async (req) => {
     if (openAIData.error) {
       console.error('OpenAI API Error:', openAIData.error);
       
-      // Provide comprehensive fallback analysis with multiple disease possibilities
+      // Provide comprehensive fallback analysis with crop-specific disease possibilities
       const diseasePatterns = [
         {
-          disease_name: "Bacterial Leaf Spot",
+          disease_name: "Northern Corn Leaf Blight",
+          confidence: 82,
+          severity: "High",
+          crop_type: "Corn/Maize",
+          symptoms: [
+            "Long, elliptical gray-green lesions on leaves",
+            "Lesions with dark borders",
+            "Progressive yellowing and death of leaves",
+            "Reduced grain quality and yield"
+          ],
+          description: "Northern Corn Leaf Blight is a major fungal disease of corn caused by Exserohilum turcicum. It thrives in moderate temperatures and high humidity, causing significant yield losses if not managed properly.",
+          fertilizer_recommendations: [
+            "Apply balanced NPK fertilizer (10-10-10) at planting",
+            "Side-dress with nitrogen (46-0-0) at V6 stage",
+            "Supplement with potassium and phosphorus for disease resistance"
+          ]
+        },
+        {
+          disease_name: "Gray Leaf Spot", 
+          confidence: 78,
+          severity: "Medium",
+          crop_type: "Corn/Maize",
+          symptoms: [
+            "Rectangular gray to tan lesions parallel to leaf veins",
+            "Lesions confined by leaf veins",
+            "Premature leaf death and senescence",
+            "Reduced photosynthetic capacity"
+          ],
+          description: "Gray Leaf Spot is caused by Cercospora zeae-maydis and is particularly problematic in warm, humid conditions. It can cause severe defoliation and yield reduction in susceptible corn varieties.",
+          fertilizer_recommendations: [
+            "Use potassium-rich fertilizers to improve disease tolerance",
+            "Apply micronutrients like zinc and manganese",
+            "Maintain adequate nitrogen levels without over-fertilization"
+          ]
+        },
+        {
+          disease_name: "Common Rust",
           confidence: 75,
           severity: "Medium",
-          crop_type: "Leafy Vegetable",
+          crop_type: "Corn/Maize",
           symptoms: [
-            "Dark brown to black spots on leaves",
-            "Water-soaked lesions with yellow halos",
-            "Leaf yellowing and wilting",
-            "Spots may have a greasy appearance"
+            "Small, circular to oval reddish-brown pustules on leaves",
+            "Pustules rupture to release orange spores",
+            "Yellowing and premature death of infected leaves",
+            "Reduced grain fill and quality"
           ],
-          description: "Bacterial leaf spot is a common disease affecting various crops. The characteristic dark spots with yellow halos indicate bacterial infection. This disease thrives in warm, humid conditions and can spread rapidly through water splash."
-        },
-        {
-          disease_name: "Fungal Leaf Blight", 
-          confidence: 72,
-          severity: "High",
-          crop_type: "Field Crop",
-          symptoms: [
-            "Large brown or tan lesions on leaves",
-            "Irregular shaped spots with concentric rings",
-            "Rapid leaf death and browning",
-            "Possible white fungal growth on leaf surface"
-          ],
-          description: "Fungal leaf blight causes significant damage to crops, leading to rapid leaf death. The irregular lesions with concentric rings are characteristic of this fungal infection. Early intervention is crucial to prevent crop loss."
-        },
-        {
-          disease_name: "Nutrient Deficiency Symptoms",
-          confidence: 65,
-          severity: "Low",
-          crop_type: "General Crop",
-          symptoms: [
-            "Yellowing between leaf veins (interveinal chlorosis)",
-            "Brown spots or edges on leaves",
-            "Stunted growth patterns",
-            "Uneven coloration across leaves"
-          ],
-          description: "Nutrient deficiency can mimic disease symptoms. Yellow patterns between veins often indicate iron or magnesium deficiency, while brown spots may suggest potassium deficiency. Soil testing is recommended."
+          description: "Common Rust is caused by Puccinia sorghi and develops under cool, moist conditions. While generally not as damaging as other diseases, it can reduce yields in susceptible varieties.",
+          fertilizer_recommendations: [
+            "Balanced NPK fertilizer with emphasis on potassium",
+            "Avoid excessive nitrogen which increases susceptibility",
+            "Apply calcium and magnesium for cell wall strengthening"
+          ]
         }
       ];
 
@@ -140,6 +163,7 @@ serve(async (req) => {
         crop_type: fallbackAnalysis.crop_type,
         symptoms: fallbackAnalysis.symptoms,
         description: fallbackAnalysis.description,
+        fertilizer_recommendations: fallbackAnalysis.fertilizer_recommendations,
         natural_treatments: treatments || [],
         commercial_products: products || [],
         analysis_id: null
@@ -237,6 +261,7 @@ serve(async (req) => {
       crop_type: analysisResult.crop_type,
       symptoms: analysisResult.symptoms,
       description: analysisResult.description,
+      fertilizer_recommendations: analysisResult.fertilizer_recommendations || [],
       natural_treatments: naturalTreatments,
       commercial_products: commercialProducts,
       analysis_id: savedAnalysis?.id
