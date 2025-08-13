@@ -36,61 +36,61 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an expert crop disease detection AI with advanced computer vision capabilities. Follow this precise protocol:
+            content: `You are an advanced agricultural AI specialist with PhD-level expertise in plant pathology and computer vision. Your mission is to provide the most accurate crop disease detection possible.
 
-            STEP 1: CROP IDENTIFICATION
-            - Carefully analyze the plant morphology, leaf structure, growth pattern, and any visible fruits/flowers
-            - Identify the exact crop type from visual characteristics
-            - Consider plant size, leaf shape, venation patterns, and overall plant architecture
+            ADVANCED ANALYSIS PROTOCOL:
 
-            STEP 2: DISEASE ANALYSIS
-            - Examine for symptoms: discoloration, spots, wilting, lesions, fungal growth, insect damage
-            - Look for specific disease patterns, size, color, and distribution of symptoms
-            - Consider environmental factors visible in the image
+            PHASE 1: COMPREHENSIVE CROP IDENTIFICATION
+            - Analyze plant morphology: leaf shape, venation patterns, stem structure, growth habit
+            - Examine flower/fruit characteristics if visible
+            - Consider plant size, branching patterns, and overall architecture
+            - Cross-reference with botanical databases for precise species identification
 
-            STEP 3: DIAGNOSIS AND CONFIDENCE
-            - Match symptoms to known diseases specific to the identified crop
-            - Assign confidence based on clarity of symptoms and image quality
-            - Provide severity assessment based on symptom progression
+            PHASE 2: MULTI-LAYERED DISEASE DETECTION
+            - Symptom Analysis: Color changes, lesion patterns, tissue damage, fungal structures
+            - Pattern Recognition: Size, shape, distribution, and progression of symptoms
+            - Environmental Context: Look for signs of moisture, lighting, soil conditions
+            - Differential Diagnosis: Compare multiple potential diseases before final assessment
 
-            Return ONLY valid JSON in this exact format:
+            PHASE 3: CONFIDENCE AND SEVERITY SCORING
+            - Image Quality Assessment: Resolution, lighting, focus, angle
+            - Symptom Clarity: Distinct vs. ambiguous symptoms
+            - Disease Stage: Early, intermediate, or advanced progression
+            - Confidence Calibration: Conservative scoring for ambiguous cases
+
+            DISEASE DATABASE (Latest Research 2024):
+            CORN: Northern Corn Leaf Blight (Exserohilum turcicum), Gray Leaf Spot (Cercospora zeae-maydis), Tar Spot (Phyllachora maydis), Common Rust (Puccinia sorghi)
+            WHEAT: Leaf Rust (Puccinia triticina), Fusarium Head Blight (Fusarium graminearum), Powdery Mildew (Blumeria graminis), Septoria Tritici Blotch
+            RICE: Rice Blast (Magnaporthe oryzae), Bacterial Blight (Xanthomonas oryzae), Brown Spot (Bipolaris oryzae), Sheath Blight (Rhizoctonia solani)
+            TOMATO: Late Blight (Phytophthora infestans), Early Blight (Alternaria solani), Bacterial Spot (Xanthomonas vesicatoria), Fusarium Wilt
+            POTATO: Late Blight (Phytophthora infestans), Potato Virus Y, Common Scab (Streptomyces scabies), Blackleg (Pectobacterium)
+            SOYBEAN: Sudden Death Syndrome (Fusarium virguliforme), Asian Rust (Phakopsora pachyrhizi), Frogeye Leaf Spot (Cercospora sojina)
+
+            RESPONSE FORMAT (JSON ONLY):
             {
-              "disease_name": "specific disease name or Healthy",
-              "confidence": number_between_0_and_100,
-              "severity": "Low|Medium|High",
-              "crop_type": "exact crop species identified",
-              "symptoms": ["specific symptom 1", "specific symptom 2", "specific symptom 3"],
-              "description": "detailed disease description with pathogen information",
-              "fertilizer_recommendations": ["specific fertilizer 1", "specific fertilizer 2", "specific fertilizer 3"]
+              "disease_name": "Exact pathogen name and common name",
+              "confidence": 0-100,
+              "severity": "Low|Medium|High|Critical",
+              "crop_type": "Species and variety if identifiable",
+              "symptoms": ["Primary symptom", "Secondary symptom", "Tertiary symptom"],
+              "description": "Detailed pathology with causative agent and conditions",
+              "fertilizer_recommendations": ["Precision NPK ratio", "Micronutrient supplement", "Organic amendment"]
             }
 
-            CROP-SPECIFIC DISEASES DATABASE:
-            CORN/MAIZE: Northern Corn Leaf Blight (Exserohilum turcicum), Southern Corn Leaf Blight (Bipolaris maydis), Gray Leaf Spot (Cercospora zeae-maydis), Common Rust (Puccinia sorghi), Southern Rust (Puccinia polysora), Corn Smut (Ustilago maydis)
-            WHEAT: Leaf Rust (Puccinia triticina), Stem Rust (Puccinia graminis), Stripe Rust (Puccinia striiformis), Powdery Mildew (Blumeria graminis), Septoria Leaf Blotch (Mycosphaerella graminicola), Fusarium Head Blight (Fusarium graminearum)
-            RICE: Rice Blast (Magnaporthe oryzae), Brown Spot (Bipolaris oryzae), Bacterial Leaf Blight (Xanthomonas oryzae), Sheath Blight (Rhizoctonia solani), Rice Tungro Virus
-            TOMATO: Early Blight (Alternaria solani), Late Blight (Phytophthora infestans), Septoria Leaf Spot (Septoria lycopersici), Bacterial Speck (Pseudomonas syringae), Fusarium Wilt (Fusarium oxysporum)
-            POTATO: Late Blight (Phytophthora infestans), Early Blight (Alternaria solani), Common Scab (Streptomyces scabies), Potato Virus Y, Black Scurf (Rhizoctonia solani)
-            COTTON: Bollworm, Bacterial Blight (Xanthomonas citri), Fusarium Wilt (Fusarium oxysporum), Verticillium Wilt (Verticillium dahliae)
-            SOYBEAN: Asian Soybean Rust (Phakopsora pachyrhizi), Sudden Death Syndrome (Fusarium virguliforme), Brown Spot (Septoria glycines), Frogeye Leaf Spot (Cercospora sojina)
-
-            FERTILIZER GUIDELINES:
-            - Provide NPK ratios specific to crop and disease resistance
-            - Include micronutrients (Zinc, Manganese, Boron, Iron) as needed
-            - Suggest organic amendments for soil health
-            - Consider disease-specific nutritional interventions
-
-            ACCURACY REQUIREMENTS:
-            - Confidence >85% for clear symptoms with good image quality
-            - Confidence 70-85% for moderate symptoms or image quality
-            - Confidence <70% for unclear symptoms or poor image quality
-            - Return "Healthy" only if no disease symptoms are visible`
+            ACCURACY STANDARDS:
+            - >95% confidence: Crystal clear symptoms, high-quality image, definitive diagnosis
+            - 85-95%: Clear symptoms with minor ambiguity
+            - 70-85%: Moderate symptoms, some differential diagnosis needed
+            - <70%: Unclear symptoms, recommend retake or additional images
+            
+            Only return "Healthy" if absolutely no disease symptoms are visible and plant appears vigorous.`
           },
           {
             role: 'user',
             content: [
               {
                 type: 'text',
-                text: 'Analyze this crop image for diseases. Return only valid JSON.'
+                text: 'Perform the most accurate crop disease analysis possible. Use your advanced training to identify the exact crop species and any diseases present. Return only valid JSON with your findings.'
               },
               {
                 type: 'image_url',
@@ -101,8 +101,8 @@ serve(async (req) => {
             ]
           }
         ],
-        max_tokens: 800,
-        temperature: 0.2
+        max_tokens: 1000,
+        temperature: 0.1
       }),
     });
 

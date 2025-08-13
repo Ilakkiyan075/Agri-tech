@@ -12,9 +12,9 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section 
-        className="relative py-24 px-6 overflow-hidden bg-gradient-to-br from-agricultural to-accent"
+        className="relative py-24 px-6 overflow-hidden bg-gradient-to-br from-primary via-accent to-primary/80"
         style={{
-          backgroundImage: `linear-gradient(rgba(34, 102, 68, 0.85), rgba(120, 180, 83, 0.85)), url(${heroBackground})`,
+          backgroundImage: `linear-gradient(rgba(33, 150, 243, 0.9), rgba(0, 188, 212, 0.8)), url(${heroBackground})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -40,7 +40,7 @@ const Index = () => {
             <Button 
               size="lg"
               onClick={() => navigate('/crop-analysis')}
-              className="bg-white text-agricultural hover:bg-white/90 font-semibold px-8 py-4 text-lg shadow-lg"
+              className="bg-white text-primary hover:bg-white/95 font-semibold px-8 py-4 text-lg shadow-xl transition-all duration-300 hover:shadow-2xl hover:scale-105"
             >
               <Camera className="mr-2 h-5 w-5" />
               Start Crop Analysis
@@ -50,7 +50,7 @@ const Index = () => {
             <Button 
               size="lg"
               variant="outline"
-              className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm font-semibold px-8 py-4 text-lg"
+              className="border-white/40 text-white hover:bg-white/15 backdrop-blur-sm font-semibold px-8 py-4 text-lg transition-all duration-300 hover:border-white/60"
             >
               Watch Demo
             </Button>
@@ -78,25 +78,25 @@ const Index = () => {
           <section className="py-20 px-6 bg-agricultural-light/10">
             <div className="max-w-6xl mx-auto">
               <div className="text-center mb-16">
-                <h2 className="text-3xl md:text-4xl font-bold text-agricultural mb-4">
-                  How It Works
+                 <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
+                   Revolutionary AI Technology
                 </h2>
-                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Three simple steps to protect your crops and maximize your yield
-                </p>
+                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                   Cutting-edge machine learning algorithms powered by advanced computer vision for precise crop disease detection
+                 </p>
               </div>
               
               <div className="grid md:grid-cols-3 gap-8">
-                <Card className="shadow-card bg-gradient-to-br from-card to-agricultural-light/5 border-agricultural-light/20">
-                  <CardHeader className="text-center">
-                    <div className="w-16 h-16 bg-gradient-to-br from-agricultural to-accent rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Camera className="h-8 w-8 text-white" />
-                    </div>
-                    <CardTitle className="text-agricultural">1. Capture Image</CardTitle>
-                    <CardDescription>
-                      Take a clear photo of affected plant parts using your smartphone or upload existing images
-                    </CardDescription>
-                  </CardHeader>
+                 <Card className="shadow-xl bg-gradient-to-br from-card to-primary/5 border-primary/20 hover:shadow-2xl transition-all duration-300 hover:scale-105">
+                   <CardHeader className="text-center">
+                     <div className="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                       <Camera className="h-8 w-8 text-white" />
+                     </div>
+                     <CardTitle className="text-primary font-bold">1. Capture & Upload</CardTitle>
+                     <CardDescription className="text-base">
+                       Upload high-resolution images of your crops for our AI to analyze with precision
+                     </CardDescription>
+                   </CardHeader>
                 </Card>
 
                 <Card className="shadow-card bg-gradient-to-br from-card to-agricultural-light/5 border-agricultural-light/20">
