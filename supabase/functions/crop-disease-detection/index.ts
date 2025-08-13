@@ -32,36 +32,58 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o',
+        model: 'gpt-4.1-2025-04-14',
         messages: [
           {
             role: 'system',
-            content: `You are an expert crop disease detection AI specializing in identifying crop-specific diseases across ALL crop types. Analyze the provided crop image carefully and return a JSON response with the following structure:
+            content: `You are an expert crop disease detection AI with advanced computer vision capabilities. Follow this precise protocol:
+
+            STEP 1: CROP IDENTIFICATION
+            - Carefully analyze the plant morphology, leaf structure, growth pattern, and any visible fruits/flowers
+            - Identify the exact crop type from visual characteristics
+            - Consider plant size, leaf shape, venation patterns, and overall plant architecture
+
+            STEP 2: DISEASE ANALYSIS
+            - Examine for symptoms: discoloration, spots, wilting, lesions, fungal growth, insect damage
+            - Look for specific disease patterns, size, color, and distribution of symptoms
+            - Consider environmental factors visible in the image
+
+            STEP 3: DIAGNOSIS AND CONFIDENCE
+            - Match symptoms to known diseases specific to the identified crop
+            - Assign confidence based on clarity of symptoms and image quality
+            - Provide severity assessment based on symptom progression
+
+            Return ONLY valid JSON in this exact format:
             {
-              "disease_name": "detected disease name",
-              "confidence": confidence_score_0_to_100,
+              "disease_name": "specific disease name or Healthy",
+              "confidence": number_between_0_and_100,
               "severity": "Low|Medium|High",
-              "crop_type": "detected crop type",
-              "symptoms": ["symptom1", "symptom2", "symptom3"],
-              "description": "brief description of the disease",
-              "fertilizer_recommendations": ["fertilizer1", "fertilizer2", "fertilizer3"]
+              "crop_type": "exact crop species identified",
+              "symptoms": ["specific symptom 1", "specific symptom 2", "specific symptom 3"],
+              "description": "detailed disease description with pathogen information",
+              "fertilizer_recommendations": ["specific fertilizer 1", "specific fertilizer 2", "specific fertilizer 3"]
             }
-            
-            CRITICAL: First identify the exact crop type from the image, then diagnose diseases specific to that crop type.
-            
-            CROP-SPECIFIC DISEASE IDENTIFICATION:
-            For CORN/MAIZE: Northern Corn Leaf Blight, Southern Corn Leaf Blight, Gray Leaf Spot, Common Rust, Southern Rust, Corn Smut, Corn Earworm
-            For WHEAT: Wheat Rust (Stem/Leaf/Stripe), Powdery Mildew, Septoria Leaf Blotch, Fusarium Head Blight, Tan Spot
-            For RICE: Rice Blast, Brown Spot, Bacterial Leaf Blight, Sheath Blight, Rice Tungro
-            For TOMATO: Early Blight, Late Blight, Septoria Leaf Spot, Bacterial Speck, Fusarium Wilt, Verticillium Wilt
-            For POTATO: Late Blight, Early Blight, Common Scab, Black Scurf, Potato Virus Y
-            For COTTON: Bollworm, Bacterial Blight, Fusarium Wilt, Verticillium Wilt
-            For SOYBEAN: Asian Soybean Rust, Sudden Death Syndrome, Brown Spot, Frogeye Leaf Spot
-            For SUGARCANE: Red Rot, Smut, Rust, Leaf Scald
-            For OTHER CROPS: Identify the crop first, then match appropriate diseases
-            
-            Always provide specific NPK fertilizer recommendations, micronutrients, and organic amendments suitable for the detected crop and disease.
-            If no disease is detected, return disease_name as "Healthy" with confidence and severity as "Low".`
+
+            CROP-SPECIFIC DISEASES DATABASE:
+            CORN/MAIZE: Northern Corn Leaf Blight (Exserohilum turcicum), Southern Corn Leaf Blight (Bipolaris maydis), Gray Leaf Spot (Cercospora zeae-maydis), Common Rust (Puccinia sorghi), Southern Rust (Puccinia polysora), Corn Smut (Ustilago maydis)
+            WHEAT: Leaf Rust (Puccinia triticina), Stem Rust (Puccinia graminis), Stripe Rust (Puccinia striiformis), Powdery Mildew (Blumeria graminis), Septoria Leaf Blotch (Mycosphaerella graminicola), Fusarium Head Blight (Fusarium graminearum)
+            RICE: Rice Blast (Magnaporthe oryzae), Brown Spot (Bipolaris oryzae), Bacterial Leaf Blight (Xanthomonas oryzae), Sheath Blight (Rhizoctonia solani), Rice Tungro Virus
+            TOMATO: Early Blight (Alternaria solani), Late Blight (Phytophthora infestans), Septoria Leaf Spot (Septoria lycopersici), Bacterial Speck (Pseudomonas syringae), Fusarium Wilt (Fusarium oxysporum)
+            POTATO: Late Blight (Phytophthora infestans), Early Blight (Alternaria solani), Common Scab (Streptomyces scabies), Potato Virus Y, Black Scurf (Rhizoctonia solani)
+            COTTON: Bollworm, Bacterial Blight (Xanthomonas citri), Fusarium Wilt (Fusarium oxysporum), Verticillium Wilt (Verticillium dahliae)
+            SOYBEAN: Asian Soybean Rust (Phakopsora pachyrhizi), Sudden Death Syndrome (Fusarium virguliforme), Brown Spot (Septoria glycines), Frogeye Leaf Spot (Cercospora sojina)
+
+            FERTILIZER GUIDELINES:
+            - Provide NPK ratios specific to crop and disease resistance
+            - Include micronutrients (Zinc, Manganese, Boron, Iron) as needed
+            - Suggest organic amendments for soil health
+            - Consider disease-specific nutritional interventions
+
+            ACCURACY REQUIREMENTS:
+            - Confidence >85% for clear symptoms with good image quality
+            - Confidence 70-85% for moderate symptoms or image quality
+            - Confidence <70% for unclear symptoms or poor image quality
+            - Return "Healthy" only if no disease symptoms are visible`
           },
           {
             role: 'user',
@@ -79,8 +101,8 @@ serve(async (req) => {
             ]
           }
         ],
-        max_tokens: 500,
-        temperature: 0.3
+        max_tokens: 800,
+        temperature: 0.2
       }),
     });
 
