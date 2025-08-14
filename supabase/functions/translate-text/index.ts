@@ -7,12 +7,17 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  console.log(`Received ${req.method} request to translate-text function`);
+  
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { text, targetLanguage } = await req.json();
+    const requestBody = await req.json();
+    console.log('Request body:', requestBody);
+    
+    const { text, targetLanguage } = requestBody;
     
     console.log(`Translating text to ${targetLanguage}: ${text}`);
 
