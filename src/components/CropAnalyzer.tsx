@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Camera, Leaf, AlertTriangle, CheckCircle, ShoppingCart, Download } from 'lucide-react';
+import { Upload, Camera, Leaf, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 import diseaseImage from '@/assets/disease-sample.jpg';
 
 interface DiagnosisResult {
@@ -31,6 +32,7 @@ const CropAnalyzer = () => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -119,6 +121,21 @@ const CropAnalyzer = () => {
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
+      {/* Header with logo and back button */}
+      <div className="flex items-center justify-between mb-6">
+        <Button 
+          variant="outline" 
+          onClick={() => navigate('/')}
+          className="flex items-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Button>
+        <div className="flex items-center gap-2">
+          <Leaf className="h-6 w-6 text-agricultural" />
+          <span className="text-xl font-bold text-agricultural">GreenCare AI</span>
+        </div>
+      </div>
       {/* Upload Section */}
       <Card className="border-2 border-dashed border-agricultural-light bg-gradient-to-br from-card to-agricultural-light/10">
         <CardHeader className="text-center">

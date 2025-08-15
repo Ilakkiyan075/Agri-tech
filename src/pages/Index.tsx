@@ -12,27 +12,27 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <section 
-        className="relative py-24 px-6 overflow-hidden bg-gradient-to-br from-primary via-accent to-primary/80"
+        className="relative py-24 px-6 overflow-hidden bg-white"
         style={{
-          backgroundImage: `linear-gradient(rgba(33, 150, 243, 0.9), rgba(0, 188, 212, 0.8)), url(${heroBackground})`,
+          backgroundImage: `url(${heroBackground})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
         <div className="max-w-6xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6 text-white/90 text-sm">
+          <div className="inline-flex items-center gap-2 bg-black/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6 text-black/90 text-sm">
             <Brain className="h-4 w-4" />
             AI-Powered Agricultural Intelligence
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+          <h1 className="text-5xl md:text-7xl font-bold text-black mb-6 leading-tight">
             Protect Your Crops with
-            <span className="block bg-gradient-to-r from-white to-accent-foreground bg-clip-text text-transparent">
+            <span className="block bg-gradient-to-r from-black to-gray-800 bg-clip-text text-transparent">
               Smart Detection
             </span>
           </h1>
           
-          <p className="text-xl md:text-2xl text-white/90 mb-8 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl md:text-2xl text-black/90 mb-8 max-w-3xl mx-auto leading-relaxed">
             Advanced AI technology identifies crop diseases instantly and provides expert treatment recommendations to maximize your harvest
           </p>
           
@@ -40,7 +40,7 @@ const Index = () => {
             <Button 
               size="lg"
               onClick={() => navigate('/crop-analysis')}
-              className="bg-white text-primary hover:bg-white/95 font-semibold px-8 py-4 text-lg shadow-xl transition-all duration-300 hover:shadow-2xl hover:scale-105"
+              className="bg-black text-white hover:bg-black/95 font-semibold px-8 py-4 text-lg shadow-xl transition-all duration-300 hover:shadow-2xl hover:scale-105"
             >
               <Camera className="mr-2 h-5 w-5" />
               Start Crop Analysis
@@ -50,13 +50,13 @@ const Index = () => {
             <Button 
               size="lg"
               variant="outline"
-              className="border-white/40 text-white hover:bg-white/15 backdrop-blur-sm font-semibold px-8 py-4 text-lg transition-all duration-300 hover:border-white/60"
+              className="border-black/40 text-black hover:bg-black/15 backdrop-blur-sm font-semibold px-8 py-4 text-lg transition-all duration-300 hover:border-black/60"
             >
               Watch Demo
             </Button>
           </div>
           
-          <div className="flex items-center justify-center gap-8 mt-12 text-white/80 text-sm">
+          <div className="flex items-center justify-center gap-8 mt-12 text-black/80 text-sm">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
               <span>99.2% Accuracy</span>
@@ -194,14 +194,17 @@ const Index = () => {
       <footer className="bg-agricultural text-agricultural-foreground py-12 px-6">
         <div className="max-w-6xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <img src="/lovable-uploads/debea537-d4ec-4a96-82f0-7581a47c2919.png" alt="Crop Scout Pro Logo" className="h-8 w-8" />
-            <span className="text-xl font-bold">Crop Scout Pro</span>
+            <Leaf className="h-6 w-6" />
+            <span className="text-xl font-bold">GreenCare AI</span>
           </div>
           <p className="text-agricultural-foreground/80 mb-6">
             Advanced AI-powered crop disease detection and treatment recommendations
           </p>
-          <div className="text-sm text-agricultural-foreground/60">
-            © 2024 Crop Scout Pro. Protecting crops, securing futures.
+          <div className="text-sm text-agricultural-foreground/60 mb-4">
+            © 2024 GreenCare AI. Protecting crops, securing futures.
+          </div>
+          <div className="text-sm text-agricultural-foreground/70 italic">
+            Developed by: Ilakkiyan
           </div>
         </div>
       </footer>
