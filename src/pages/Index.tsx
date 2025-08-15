@@ -194,14 +194,14 @@ const Index = () => {
       <footer className="bg-agricultural text-agricultural-foreground py-12 px-6">
         <div className="max-w-6xl mx-auto text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Leaf className="h-6 w-6" />
-            <span className="text-xl font-bold">CropGuard AI</span>
+            <img src="/lovable-uploads/debea537-d4ec-4a96-82f0-7581a47c2919.png" alt="Crop Scout Pro Logo" className="h-8 w-8" />
+            <span className="text-xl font-bold">Crop Scout Pro</span>
           </div>
           <p className="text-agricultural-foreground/80 mb-6">
-            Empowering farmers with intelligent crop protection technology
+            Advanced AI-powered crop disease detection and treatment recommendations
           </p>
           <div className="text-sm text-agricultural-foreground/60">
-            © 2024 CropGuard AI. Protecting crops, securing futures.
+            © 2024 Crop Scout Pro. Protecting crops, securing futures.
           </div>
         </div>
       </footer>
