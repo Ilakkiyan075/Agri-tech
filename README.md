@@ -1,73 +1,88 @@
-# Welcome to your Lovable project
+# 🌱 GreenCare AI
 
-## Project info
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-**URL**: https://lovable.dev/projects/280c80ed-3f0a-42f1-9d76-0bc9133a5c6e
+GreenCare AI is an intelligent agricultural assistant that helps farmers and agricultural professionals with real-time crop price tracking, agricultural news, and government policy information. The platform provides actionable insights to improve farming practices and increase productivity.
 
-## How can I edit this code?
+## ✨ Features
 
-There are several ways of editing your application.
+- 🌾 **Crop Price Tracking**: Real-time agricultural commodity prices from markets across India
+- 📰 **Agricultural News**: Latest news and updates in the agricultural sector
+- 📜 **Government Policies**: Information about government schemes and policies for farmers
+- 🔍 **Search & Filter**: Easy navigation through prices, news, and policies
+- 📱 **Responsive Design**: Works on desktop, tablet, and mobile devices
 
-**Use Lovable**
+## 🚀 Getting Started
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/280c80ed-3f0a-42f1-9d76-0bc9133a5c6e) and start prompting.
+### Prerequisites
 
-Changes made via Lovable will be committed automatically to this repo.
+- Node.js (v16 or later)
+- npm or yarn
+- Git
 
-**Use your preferred IDE**
+### Installation
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/greencare-ai.git
+   cd greencare-ai
+   ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+2. Install dependencies:
+   ```bash
+   npm install
+   # or
+   yarn install
+   ```
 
-Follow these steps:
+3. Set up environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+   Update the `.env` file with your API keys.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+4. Start the development server:
+   ```bash
+   npm run dev
+   # or
+   yarn dev
+   ```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+5. Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-# Step 3: Install the necessary dependencies.
-npm i
+## 🔧 Technologies Used
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+- ⚡ [Vite](https://vitejs.dev/) - Next Generation Frontend Tooling
+- ⚛️ [React](https://reactjs.org/) - JavaScript library for building user interfaces
+- 📘 [TypeScript](https://www.typescriptlang.org/) - Typed JavaScript
+- 🎨 [shadcn/ui](https://ui.shadcn.com/) - Beautifully designed components
+- 🎨 [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
+- 🔄 [React Query](https://tanstack.com/query) - Data fetching and state management
+- 📱 [Radix UI](https://www.radix-ui.com/) - Unstyled, accessible components
 
-**Edit a file directly in GitHub**
+## 🌐 API Integrations
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- **Crop Prices**: [e-NAM API](https://enam.gov.in/web/guest/apis)
+- **News**: [GNews API](https://gnews.io/)
+- **Government Policies**: [Data.gov.in](https://data.gov.in/)
 
-**Use GitHub Codespaces**
+## 🚀 Deployment
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+For detailed deployment instructions, see the [DEPLOYMENT.md](DEPLOYMENT.md) file.
 
-## What technologies are used for this project?
+## 🤝 Contributing
 
-This project is built with:
+Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## 📄 License
 
-## How can I deploy this project?
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-Simply open [Lovable](https://lovable.dev/projects/280c80ed-3f0a-42f1-9d76-0bc9133a5c6e) and click on Share -> Publish.
+## 🙏 Acknowledgments
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- [shadcn/ui](https://ui.shadcn.com/) for the beautiful components
+- [Vite](https://vitejs.dev/) for the amazing development experience
+- All the open-source projects that made this possible

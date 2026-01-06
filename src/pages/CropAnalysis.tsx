@@ -8,53 +8,29 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from 'react-router-dom';
 import { supabase } from "@/integrations/supabase/client";
 
-interface DiagnosisResult {
-  disease: string;
-  confidence: number;
-  severity: 'Low' | 'Medium' | 'High';
-  crop_type: string;
-  symptoms: string[];
-  description: string;
-  fertilizer_recommendations?: string[];
-  natural_treatments: {
-    id: string;
-    treatment_name: string;
-    ingredients: string[];
-    instructions: string;
-    effectiveness_rating: number;
-    application_frequency: string;
-  }[];
-  commercial_products: {
-    id: string;
-    product_name: string;
-    brand: string;
-    price_inr: number;
-    volume_size: string;
-    effectiveness_rating: number;
-    amazon_link: string;
-    flipkart_link: string;
-    bigbasket_link: string;
-  }[];
-}
+import { DiagnosisResult } from "@/lib/api-types";
 
 const CropAnalysis = () => {
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [cropHint, setCropHint] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
-  const [translatedSections, setTranslatedSections] = useState<{[key: string]: string}>({});
+  const [translatedSections, setTranslatedSections] = useState<{ [key: string]: string }>({});
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedImage(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImagePreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+    const files = Array.from(event.target.files || []).slice(0, 3);
+    if (files.length) {
+      setSelectedImages(files);
+      Promise.all(
+        files.map(file => new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target?.result as string);
+          reader.readAsDataURL(file);
+        }))
+      ).then(setImagePreviews);
     }
   };
 
@@ -68,7 +44,7 @@ const CropAnalysis = () => {
   };
 
   const analyzeCrop = async () => {
-    if (!selectedImage) {
+    if (selectedImages.length === 0) {
       toast({
         title: "No Image Selected",
         description: "Please upload an image first.",
@@ -79,19 +55,19 @@ const CropAnalysis = () => {
 
     setIsAnalyzing(true);
     setDiagnosis(null);
-    
+
     try {
-      // Convert image to base64
-      const imageBase64 = await fileToBase64(selectedImage);
-      
+      // Convert images to base64
+      const imageBase64List = await Promise.all(selectedImages.map(fileToBase64));
+
       // Call the edge function for disease detection
       const { data, error } = await supabase.functions.invoke('crop-disease-detection', {
-        body: { imageBase64 }
+        body: { imageBase64: imageBase64List[0], imageBase64List, cropHint }
       });
 
       if (error) {
         console.error('Supabase function error:', error);
-        
+
         // Provide intelligent fallback analysis with corn-specific diseases
         const fallbackDiagnosis: DiagnosisResult = {
           disease: "Northern Corn Leaf Blight",
@@ -120,7 +96,7 @@ const CropAnalysis = () => {
               application_frequency: "Every 7-10 days"
             },
             {
-              id: "2", 
+              id: "2",
               treatment_name: "Baking Soda Solution",
               ingredients: ["Baking soda", "Liquid soap", "Water"],
               instructions: "Mix 1 tablespoon baking soda and 1/2 teaspoon liquid soap in 1 gallon of water. Spray thoroughly on affected areas.",
@@ -145,7 +121,7 @@ const CropAnalysis = () => {
               product_name: "Bacterial Blight Control",
               brand: "UPL",
               price_inr: 450,
-              volume_size: "250ml", 
+              volume_size: "250ml",
               effectiveness_rating: 5,
               amazon_link: "#",
               flipkart_link: "#",
@@ -153,7 +129,7 @@ const CropAnalysis = () => {
             }
           ]
         };
-        
+
         setDiagnosis(fallbackDiagnosis);
         toast({
           title: "Analysis Complete (Fallback Mode)",
@@ -180,14 +156,14 @@ const CropAnalysis = () => {
       };
 
       setDiagnosis(diagnosisResult);
-      
+
       toast({
         title: "Analysis Complete!",
         description: `Disease detected: ${diagnosisResult.disease} with ${diagnosisResult.confidence}% confidence`,
       });
     } catch (error) {
       console.error('Analysis error:', error);
-      
+
       // Final fallback diagnosis
       const errorDiagnosis: DiagnosisResult = {
         disease: "Analysis Error - General Crop Disease",
@@ -212,7 +188,7 @@ const CropAnalysis = () => {
         ],
         commercial_products: []
       };
-      
+
       setDiagnosis(errorDiagnosis);
       toast({
         title: "Analysis Service Error",
@@ -227,9 +203,9 @@ const CropAnalysis = () => {
   const translateText = async (text: string, targetLanguage: string, sectionKey: string) => {
     try {
       const { data, error } = await supabase.functions.invoke('translate-text', {
-        body: { 
+        body: {
           text: text,
-          targetLanguage: targetLanguage 
+          targetLanguage: targetLanguage
         }
       });
 
@@ -258,7 +234,7 @@ const CropAnalysis = () => {
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'Low': return 'bg-green-500';
+      case 'Low': return 'bg-primary';
       case 'Medium': return 'bg-yellow-500';
       case 'High': return 'bg-red-500';
       default: return 'bg-gray-500';
@@ -276,7 +252,7 @@ const CropAnalysis = () => {
 
   const downloadReport = () => {
     if (!diagnosis) return;
-    
+
     const reportContent = `
 Crop Disease Analysis Report
 ==========================
@@ -320,23 +296,6 @@ ${diagnosis.commercial_products.map(p => `
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-primary text-primary-foreground py-4 px-6">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/')}
-            className="text-primary-foreground hover:bg-primary-foreground/10"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Home
-          </Button>
-          <div className="flex items-center gap-2">
-            <Leaf className="h-6 w-6" />
-            <span className="text-xl font-bold">Greencare AI</span>
-          </div>
-        </div>
-      </header>
 
       <div className="max-w-4xl mx-auto p-6 space-y-8">
         {/* Upload Section */}
@@ -355,7 +314,8 @@ ${diagnosis.commercial_products.map(p => `
               <div className="w-full max-w-md mx-auto">
                 <input
                   type="file"
-                  accept="image/*,video/*"
+                  accept="image/*"
+                  multiple
                   onChange={handleImageUpload}
                   className="hidden"
                   id="file-upload"
@@ -365,32 +325,32 @@ ${diagnosis.commercial_products.map(p => `
                   className="cursor-pointer flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-muted-foreground/30 rounded-lg hover:border-primary/50 transition-colors bg-muted/20"
                 >
                   <Upload className="h-12 w-12 text-muted-foreground mb-3" />
-                  <span className="text-muted-foreground font-medium text-base">Upload Image/Video</span>
+                  <span className="text-muted-foreground font-medium text-base">Upload up to 3 Images</span>
                   <span className="text-muted-foreground/70 text-sm mt-1">Drag & drop or click to browse</span>
                 </label>
               </div>
 
-              {imagePreview && (
-                <div className="w-full max-w-md">
-                  {selectedImage?.type.startsWith('video/') ? (
-                    <video
-                      src={imagePreview}
-                      controls
-                      className="w-full h-48 object-cover rounded-lg"
-                    />
-                  ) : (
-                    <img
-                      src={imagePreview}
-                      alt="Uploaded crop"
-                      className="w-full h-48 object-cover rounded-lg"
-                    />
-                  )}
+              {imagePreviews.length > 0 && (
+                <div className="w-full max-w-md grid grid-cols-3 gap-2">
+                  {imagePreviews.map((src, i) => (
+                    <img key={i} src={src} alt={`Uploaded ${i + 1}`} className="w-full h-24 object-cover rounded" />
+                  ))}
                 </div>
               )}
-              
-              <Button 
+
+              <div className="w-full max-w-md">
+                <input
+                  type="text"
+                  placeholder="Optional: Enter crop type (e.g., Tomato)"
+                  value={cropHint}
+                  onChange={(e) => setCropHint(e.target.value)}
+                  className="w-full mt-3 px-3 py-2 rounded border bg-background"
+                />
+              </div>
+
+              <Button
                 onClick={analyzeCrop}
-                disabled={!selectedImage || isAnalyzing}
+                disabled={selectedImages.length === 0 || isAnalyzing}
                 className="px-8 py-3"
               >
                 {isAnalyzing ? (
@@ -420,24 +380,24 @@ ${diagnosis.commercial_products.map(p => `
                     Diagnosis Results
                   </CardTitle>
                   <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
-                        'Tamil', 
+                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`,
+                        'Tamil',
                         'disease'
                       )}
                     >
                       <Globe className="w-4 h-4 mr-2" />
                       Tamil
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`, 
-                        'Hindi', 
+                        `Disease: ${diagnosis.disease}, Description: ${diagnosis.description}`,
+                        'Hindi',
                         'disease'
                       )}
                     >
@@ -486,20 +446,20 @@ ${diagnosis.commercial_products.map(p => `
 
             {/* Fertilizer Recommendations */}
             {diagnosis.fertilizer_recommendations && diagnosis.fertilizer_recommendations.length > 0 && (
-              <Card className="border-green-200">
+              <Card className="border-primary/30">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-green-700">
+                  <CardTitle className="flex items-center gap-2 text-primary">
                     <Leaf className="h-5 w-5" />
                     Fertilizer & Nutrient Recommendations
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="bg-green-50 p-4 rounded-lg">
+                  <div className="bg-secondary/30 p-4 rounded-lg">
                     <ul className="space-y-2">
                       {diagnosis.fertilizer_recommendations.map((fertilizer, index) => (
                         <li key={index} className="flex items-start gap-2">
-                          <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                          <span className="text-sm text-green-800">{fertilizer}</span>
+                          <CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                          <span className="text-sm text-foreground">{fertilizer}</span>
                         </li>
                       ))}
                     </ul>
@@ -514,28 +474,28 @@ ${diagnosis.commercial_products.map(p => `
                 <div className="flex justify-between items-center mb-4">
                   <h4 className="font-medium">Natural Solutions</h4>
                   <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        diagnosis.natural_treatments.map(t => 
+                        diagnosis.natural_treatments.map(t =>
                           `${t.treatment_name}: ${t.instructions}`
-                        ).join('\n'), 
-                        'Tamil', 
+                        ).join('\n'),
+                        'Tamil',
                         'natural_solutions'
                       )}
                     >
                       <Globe className="w-4 h-4 mr-2" />
                       Tamil
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        diagnosis.natural_treatments.map(t => 
+                        diagnosis.natural_treatments.map(t =>
                           `${t.treatment_name}: ${t.instructions}`
-                        ).join('\n'), 
-                        'Hindi', 
+                        ).join('\n'),
+                        'Hindi',
                         'natural_solutions'
                       )}
                     >
@@ -553,9 +513,9 @@ ${diagnosis.commercial_products.map(p => `
                         <h5 className="font-medium">{treatment.treatment_name}</h5>
                         <div className="flex">
                           {[...Array(5)].map((_, i) => (
-                            <CheckCircle 
-                              key={i} 
-                              className={`w-4 h-4 ${i < treatment.effectiveness_rating ? 'text-green-500' : 'text-gray-300'}`} 
+                            <CheckCircle
+                              key={i}
+                              className={`w-4 h-4 ${i < treatment.effectiveness_rating ? 'text-primary' : 'text-gray-300'}`}
                             />
                           ))}
                         </div>
@@ -568,7 +528,7 @@ ${diagnosis.commercial_products.map(p => `
                         <div>
                           <span className="font-medium text-sm">Instructions: </span>
                           <span className="text-sm text-muted-foreground">
-                            {translatedSections['natural_solutions']?.includes(treatment.treatment_name) ? 
+                            {translatedSections['natural_solutions']?.includes(treatment.treatment_name) ?
                               translatedSections['natural_solutions'] : treatment.instructions}
                           </span>
                         </div>
@@ -591,28 +551,28 @@ ${diagnosis.commercial_products.map(p => `
                 <div className="flex justify-between items-center mb-4">
                   <h4 className="font-medium">Commercial Products</h4>
                   <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        diagnosis.commercial_products.map(p => 
+                        diagnosis.commercial_products.map(p =>
                           `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
-                        ).join('\n'), 
-                        'Tamil', 
+                        ).join('\n'),
+                        'Tamil',
                         'commercial_products'
                       )}
                     >
                       <Globe className="w-4 h-4 mr-2" />
                       Tamil
                     </Button>
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       size="sm"
                       onClick={() => translateText(
-                        diagnosis.commercial_products.map(p => 
+                        diagnosis.commercial_products.map(p =>
                           `${p.product_name} by ${p.brand} - ₹${p.price_inr}`
-                        ).join('\n'), 
-                        'Hindi', 
+                        ).join('\n'),
+                        'Hindi',
                         'commercial_products'
                       )}
                     >
@@ -629,7 +589,7 @@ ${diagnosis.commercial_products.map(p => `
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <h5 className="font-medium">
-                            {translatedSections['commercial_products']?.includes(product.product_name) ? 
+                            {translatedSections['commercial_products']?.includes(product.product_name) ?
                               translatedSections['commercial_products'].split('\n')[index] : product.product_name}
                           </h5>
                           <p className="text-sm text-muted-foreground">by {product.brand}</p>
@@ -639,9 +599,9 @@ ${diagnosis.commercial_products.map(p => `
                           <div className="text-lg font-bold text-primary">₹{product.price_inr}</div>
                           <div className="flex">
                             {[...Array(5)].map((_, i) => (
-                              <CheckCircle 
-                                key={i} 
-                                className={`w-4 h-4 ${i < product.effectiveness_rating ? 'text-green-500' : 'text-gray-300'}`} 
+                              <CheckCircle
+                                key={i}
+                                className={`w-4 h-4 ${i < product.effectiveness_rating ? 'text-green-500' : 'text-gray-300'}`}
                               />
                             ))}
                           </div>

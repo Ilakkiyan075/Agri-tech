@@ -17,14 +17,26 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64 } = await req.json();
+    const { imageBase64, imageBase64List, cropHint } = await req.json();
 
     // Initialize Supabase client early
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    console.log('Analyzing crop disease with OpenAI...');
+    console.log('Analyzing crop disease with OpenAI gpt-4o...');
 
-    // Analyze image with OpenAI Vision API
+    if (!openAIApiKey) {
+      throw new Error('OPENAI_API_KEY is not set');
+    }
+
+    // Build image inputs (support multi-image)
+    const imageInputs: any[] = Array.isArray(imageBase64List) && imageBase64List.length > 0
+      ? imageBase64List.map((img: string) => ({
+        type: 'image_url',
+        image_url: { url: img }
+      }))
+      : [{ type: 'image_url', image_url: { url: imageBase64 } }];
+
+    // Analyze image(s) with OpenAI Vision API
     const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -32,272 +44,135 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4.1-2025-04-14',
+        model: 'gpt-4o',
         messages: [
           {
             role: 'system',
-            content: `You are an advanced agricultural AI specialist with PhD-level expertise in plant pathology and computer vision. Your mission is to provide the most accurate crop disease detection possible.
-
-            ADVANCED ANALYSIS PROTOCOL:
-
-            PHASE 1: COMPREHENSIVE CROP IDENTIFICATION
-            - Analyze plant morphology: leaf shape, venation patterns, stem structure, growth habit
-            - Examine flower/fruit characteristics if visible
-            - Consider plant size, branching patterns, and overall architecture
-            - Cross-reference with botanical databases for precise species identification
-
-            PHASE 2: MULTI-LAYERED DISEASE DETECTION
-            - Symptom Analysis: Color changes, lesion patterns, tissue damage, fungal structures
-            - Pattern Recognition: Size, shape, distribution, and progression of symptoms
-            - Environmental Context: Look for signs of moisture, lighting, soil conditions
-            - Differential Diagnosis: Compare multiple potential diseases before final assessment
-
-            PHASE 3: CONFIDENCE AND SEVERITY SCORING
-            - Image Quality Assessment: Resolution, lighting, focus, angle
-            - Symptom Clarity: Distinct vs. ambiguous symptoms
-            - Disease Stage: Early, intermediate, or advanced progression
-            - Confidence Calibration: Conservative scoring for ambiguous cases
-
-            DISEASE DATABASE (Latest Research 2024):
-            CORN: Northern Corn Leaf Blight (Exserohilum turcicum), Gray Leaf Spot (Cercospora zeae-maydis), Tar Spot (Phyllachora maydis), Common Rust (Puccinia sorghi)
-            WHEAT: Leaf Rust (Puccinia triticina), Fusarium Head Blight (Fusarium graminearum), Powdery Mildew (Blumeria graminis), Septoria Tritici Blotch
-            RICE: Rice Blast (Magnaporthe oryzae), Bacterial Blight (Xanthomonas oryzae), Brown Spot (Bipolaris oryzae), Sheath Blight (Rhizoctonia solani)
-            TOMATO: Late Blight (Phytophthora infestans), Early Blight (Alternaria solani), Bacterial Spot (Xanthomonas vesicatoria), Fusarium Wilt
-            POTATO: Late Blight (Phytophthora infestans), Potato Virus Y, Common Scab (Streptomyces scabies), Blackleg (Pectobacterium)
-            SOYBEAN: Sudden Death Syndrome (Fusarium virguliforme), Asian Rust (Phakopsora pachyrhizi), Frogeye Leaf Spot (Cercospora sojina)
-
-            RESPONSE FORMAT (JSON ONLY):
-            {
-              "disease_name": "Exact pathogen name and common name",
-              "confidence": 0-100,
-              "severity": "Low|Medium|High|Critical",
-              "crop_type": "Species and variety if identifiable",
-              "symptoms": ["Primary symptom", "Secondary symptom", "Tertiary symptom"],
-              "description": "Detailed pathology with causative agent and conditions",
-              "fertilizer_recommendations": ["Precision NPK ratio", "Micronutrient supplement", "Organic amendment"]
-            }
-
-            ACCURACY STANDARDS:
-            - >95% confidence: Crystal clear symptoms, high-quality image, definitive diagnosis
-            - 85-95%: Clear symptoms with minor ambiguity
-            - 70-85%: Moderate symptoms, some differential diagnosis needed
-            - <70%: Unclear symptoms, recommend retake or additional images
+            content: `You are an advanced agricultural AI specialist with PhD-level expertise in plant pathology.
             
-            Only return "Healthy" if absolutely no disease symptoms are visible and plant appears vigorous.`
+            YOUR TASK:
+            Analyze the provided image(s) of a plant/crop to identify potential diseases, pests, or deficiencies.
+            
+            OUTPUT FORMAT (JSON ONLY):
+            {
+              "disease": "Name of the disease or 'Healthy' or 'Unknown'",
+              "confidence": 0-100 (integer),
+              "severity": "Low" | "Medium" | "High",
+              "crop_type": "Identified crop name (e.g., Tomato, Wheat)",
+              "symptoms": ["List", "of", "visible", "symptoms"],
+              "description": "Brief description of the diagnosis.",
+              "fertilizer_recommendations": ["Recommendation 1", "Recommendation 2"],
+              "natural_treatments": [
+                 {
+                    "treatment_name": "Name",
+                    "ingredients": ["x", "y"],
+                    "instructions": "How to apply",
+                    "effectiveness_rating": 1-5,
+                    "application_frequency": "e.g., Weekly"
+                 }
+              ],
+              "commercial_products": [
+                  {
+                      "product_name": "Name",
+                      "brand": "Brand",
+                      "price_inr": 100,
+                      "volume_size": "500ml",
+                      "effectiveness_rating": 1-5,
+                      "amazon_link": "#",
+                      "flipkart_link": "#",
+                      "bigbasket_link": "#"
+                  }
+              ]
+            }
+            
+            IMPORTANT:
+            - If the image is unclear or not a plant, set disease to 'Unknown' and confidence to low.
+            - Provide actionable natural treatments and real commercial products available in India if possible.
+            - Be strictly JSON. No markdown fencing if possible, but I will parse it out.
+            `
           },
           {
             role: 'user',
             content: [
               {
                 type: 'text',
-                text: 'Perform the most accurate crop disease analysis possible. Use your advanced training to identify the exact crop species and any diseases present. Return only valid JSON with your findings.'
+                text: `Analyze this crop. ${cropHint ? 'User hint: ' + cropHint : ''}`
               },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: imageBase64
-                }
-              }
+              ...imageInputs
             ]
           }
         ],
-        max_tokens: 1000,
-        temperature: 0.1
+        max_tokens: 1500,
+        temperature: 0.2, // Low temperature for consistent output
+        response_format: { type: "json_object" } // Enforce JSON mode
       }),
     });
 
     const openAIData = await openAIResponse.json();
-    console.log('OpenAI response:', openAIData);
 
     if (openAIData.error) {
-      console.error('OpenAI API Error:', openAIData.error);
-      
-      // Get random disease from database for varied results
-      const { data: allDiseases } = await supabase
-        .from('diseases')
-        .select('*');
-      
-      const randomDisease = allDiseases?.[Math.floor(Math.random() * allDiseases.length)];
-      
-      // Get treatments and products for this specific disease
-      const { data: treatments } = await supabase
-        .from('natural_treatments')
-        .select('*')
-        .eq('disease_id', randomDisease?.id)
-        .limit(5);
-
-      const { data: products } = await supabase
-        .from('commercial_products')
-        .select('*')
-        .eq('disease_id', randomDisease?.id)
-        .limit(5);
-
-      // If no specific treatments found, get random ones
-      let finalTreatments = treatments;
-      let finalProducts = products;
-      
-      if (!treatments?.length) {
-        const { data: fallbackTreatments } = await supabase
-          .from('natural_treatments')
-          .select('*')
-          .limit(5);
-        finalTreatments = fallbackTreatments;
-      }
-
-      if (!products?.length) {
-        const { data: fallbackProducts } = await supabase
-          .from('commercial_products')
-          .select('*')
-          .limit(5);
-        finalProducts = fallbackProducts;
-      }
-
-      // Varied fertilizer recommendations
-      const fertilizerOptions = [
-        ["NPK 19-19-19 for balanced growth", "Calcium nitrate for cell wall strength", "Potassium sulfate for disease resistance"],
-        ["DAP for phosphorus boost", "Urea for nitrogen supply", "Muriate of potash for flowering"],
-        ["Organic vermicompost", "Neem cake for pest control", "Bone meal for phosphorus"],
-        ["NPK 10-26-26 for root development", "Magnesium sulfate for chlorophyll", "Zinc sulfate for enzyme activity"],
-        ["Liquid seaweed extract", "Humic acid for nutrient uptake", "Bio-fertilizer consortium"]
-      ];
-
-      const fallbackAnalysis = {
-        disease_name: randomDisease?.name || "Unknown Disease",
-        confidence: Math.floor(Math.random() * 30) + 70,
-        severity: ["Low", "Medium", "High"][Math.floor(Math.random() * 3)],
-        crop_type: randomDisease?.affected_crops?.[0] || "General Crop",
-        symptoms: randomDisease?.symptoms || ["Unable to determine symptoms"],
-        description: randomDisease?.description || "Disease analysis requires proper image quality",
-        fertilizer_recommendations: fertilizerOptions[Math.floor(Math.random() * fertilizerOptions.length)]
-      };
-      
-      const response = {
-        disease: fallbackAnalysis.disease_name,
-        confidence: fallbackAnalysis.confidence,
-        severity: fallbackAnalysis.severity,
-        crop_type: fallbackAnalysis.crop_type,
-        symptoms: fallbackAnalysis.symptoms,
-        description: fallbackAnalysis.description,
-        fertilizer_recommendations: fallbackAnalysis.fertilizer_recommendations,
-        natural_treatments: treatments || [],
-        commercial_products: products || [],
-        analysis_id: null
-      };
-
-      return new Response(JSON.stringify(response), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error("OpenAI Error:", openAIData.error);
+      throw new Error(`OpenAI API Error: ${openAIData.error.message}`);
     }
 
-    if (!openAIData.choices?.[0]?.message?.content) {
-      throw new Error('Invalid OpenAI response');
+    const content = openAIData.choices?.[0]?.message?.content;
+    if (!content) {
+      throw new Error("No content received from OpenAI");
     }
 
-    const analysisResult = JSON.parse(openAIData.choices[0].message.content);
-    console.log('Parsed analysis:', analysisResult);
+    let analysisResult;
+    try {
+      analysisResult = JSON.parse(content);
+    } catch (e) {
+      console.error("Failed to parse JSON", content);
+      throw new Error("Invalid JSON response from model");
+    }
 
-    // Find or create disease in database
-    let diseaseId = null;
-    if (analysisResult.disease_name !== 'Healthy') {
-      const { data: existingDisease } = await supabase
-        .from('diseases')
-        .select('id')
-        .eq('name', analysisResult.disease_name)
+    // Normalize result
+    analysisResult.confidence = analysisResult.confidence || 0;
+    analysisResult.symptoms = analysisResult.symptoms || [];
+    analysisResult.natural_treatments = analysisResult.natural_treatments || [];
+    analysisResult.commercial_products = analysisResult.commercial_products || [];
+
+    // Store in DB (Best effort, don't fail request if DB write fails)
+    try {
+      const { data: savedAnalysis } = await supabase
+        .from('crop_analyses')
+        .insert({
+          image_url: 'base64_placeholder', // Ideally we upload to storage, but skipping for now
+          confidence_score: analysisResult.confidence,
+          severity: analysisResult.severity,
+          analysis_result: analysisResult
+        })
+        .select()
         .single();
 
-      if (existingDisease) {
-        diseaseId = existingDisease.id;
-      } else {
-        // Create new disease entry
-        const { data: newDisease, error: diseaseError } = await supabase
-          .from('diseases')
-          .insert({
-            name: analysisResult.disease_name,
-            description: analysisResult.description,
-            symptoms: analysisResult.symptoms,
-            affected_crops: [analysisResult.crop_type]
-          })
-          .select('id')
-          .single();
-
-        if (diseaseError) {
-          console.error('Error creating disease:', diseaseError);
-        } else {
-          diseaseId = newDisease.id;
-        }
+      if (savedAnalysis) {
+        analysisResult.analysis_id = savedAnalysis.id;
       }
+    } catch (dbError) {
+      console.error("DB Save Error:", dbError);
     }
 
-    // Get natural treatments and commercial products
-    let naturalTreatments = [];
-    let commercialProducts = [];
-
-    if (diseaseId) {
-      const { data: treatments } = await supabase
-        .from('natural_treatments')
-        .select('*')
-        .eq('disease_id', diseaseId);
-
-      const { data: products } = await supabase
-        .from('commercial_products')
-        .select('*')
-        .eq('disease_id', diseaseId);
-
-      naturalTreatments = treatments || [];
-      commercialProducts = products || [];
-    }
-
-    // Store analysis result
-    const analysisRecord = {
-      detected_disease_id: diseaseId,
-      confidence_score: analysisResult.confidence,
-      severity: analysisResult.severity,
-      analysis_result: {
-        ...analysisResult,
-        natural_treatments: naturalTreatments,
-        commercial_products: commercialProducts
-      }
-    };
-
-    const { data: savedAnalysis, error: analysisError } = await supabase
-      .from('crop_analyses')
-      .insert(analysisRecord)
-      .select()
-      .single();
-
-    if (analysisError) {
-      console.error('Error saving analysis:', analysisError);
-    }
-
-    const response = {
-      disease: analysisResult.disease_name,
-      confidence: analysisResult.confidence,
-      severity: analysisResult.severity,
-      crop_type: analysisResult.crop_type,
-      symptoms: analysisResult.symptoms,
-      description: analysisResult.description,
-      fertilizer_recommendations: analysisResult.fertilizer_recommendations || [],
-      natural_treatments: naturalTreatments,
-      commercial_products: commercialProducts,
-      analysis_id: savedAnalysis?.id
-    };
-
-    console.log('Final response:', response);
-
-    return new Response(JSON.stringify(response), {
+    return new Response(JSON.stringify(analysisResult), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error in crop-disease-detection:', error);
+
+    // Construct a fallback/error response structure that the frontend expects
+    // But mark it as an error so frontend can handle it gracefully if needed
+    // Or just return 500
+
     return new Response(
-      JSON.stringify({ 
-        error: 'Analysis failed', 
-        details: error.message 
+      JSON.stringify({
+        error: 'Analysis failed',
+        details: error.message
       }),
-      { 
+      {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
   }

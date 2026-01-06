@@ -17,40 +17,43 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 310 15% 15%;
 
-    --primary: 280 100% 70%;
+    /* Agrotive greens: #519A1A (primary), #96C434 (secondary), #455D16 (accent) */
+    --primary: 94 71% 35%;   /* #519A1A */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 310 25% 95%;
+    --secondary: 79 58% 49%; /* #96C434 */
     --secondary-foreground: 310 15% 15%;
 
     --muted: 310 25% 95%;
     --muted-foreground: 310 10% 45%;
 
-    --accent: 290 90% 75%;
-    --accent-foreground: 310 15% 15%;
+    --accent: 80 62% 22%;    /* #455D16 */
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 310 25% 98%;
 
     --border: 310 25% 88%;
     --input: 310 25% 94%;
-    --ring: 280 100% 70%;
+    --ring: 94 71% 35%;
 
     /* Technology theme colors */
-    --agricultural: 280 100% 70%;
-    --agricultural-light: 310 40% 90%;
-    --earth: 290 90% 75%;
-    --earth-light: 310 30% 95%;
+    --agricultural: 94 71% 35%;
+    --agricultural-light: 120 35% 92%;
+    --earth: 80 62% 22%;
+    --earth-light: 81 30% 90%;
+
     --success: 142 76% 36%;
     --warning: 38 92% 50%;
     
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(280 100% 70%), hsl(290 90% 75%));
-    --gradient-hero: linear-gradient(135deg, hsl(280 100% 70%), hsl(290 90% 75%));
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(310 25% 98%));
-    
+    --gradient-primary: linear-gradient(135deg, hsl(94 71% 35%), hsl(79 58% 49%));
+    --gradient-hero: linear-gradient(135deg, hsl(80 62% 22%), hsl(94 71% 35%));
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(120 35% 96%));
+
     /* Shadows */
-    --shadow-agricultural: 0 10px 25px -5px hsl(280 100% 70% / 0.15);
+    --shadow-agricultural: 0 10px 25px -5px hsl(94 71% 35% / 0.2);
+
     --shadow-card: 0 4px 12px -2px hsl(310 15% 20% / 0.08);
 
     --radius: 0.5rem;

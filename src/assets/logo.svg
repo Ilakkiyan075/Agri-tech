@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Leaf Background -->
+  <path d="M100 25C100 25 75 50 75 100C75 150 100 175 100 175C100 175 125 150 125 100C125 50 100 25 100 25Z" fill="#4CAF50"/>
+  
+  <!-- AI Symbol -->
+  <path d="M85 80H80V120H85V110H95L100 120H105L100 110C104.142 110 107.5 106.642 107.5 102.5V97.5C107.5 93.3579 104.142 90 100 90H85V80ZM100 105H85V95H100C101.381 95 102.5 96.1193 102.5 97.5V102.5C102.5 103.881 101.381 105 100 105Z" fill="white"/>
+  <path d="M115 80V120H120V80H115Z" fill="white"/>
+  
+  <!-- Leaf Veins -->
+  <path d="M100 25V175M100 25C100 25 75 50 75 100M100 25C100 25 125 50 125 100M75 100C75 150 100 175 100 175M125 100C125 150 100 175 100 175" stroke="#2E7D32" stroke-width="2" stroke-linecap="round"/>
+  <path d="M87.5 50C87.5 50 92.5 60 100 60C107.5 60 112.5 50 112.5 50" stroke="#2E7D32" stroke-width="2" stroke-linecap="round"/>
+</svg>

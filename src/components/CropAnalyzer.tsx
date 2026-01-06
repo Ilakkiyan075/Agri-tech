@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Camera, Leaf, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft } from 'lucide-react';
+import { Upload, Camera, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import diseaseImage from '@/assets/disease-sample.jpg';
@@ -132,7 +132,7 @@ const CropAnalyzer = () => {
           Back to Home
         </Button>
         <div className="flex items-center gap-2">
-          <Leaf className="h-6 w-6 text-agricultural" />
+          <img src="/Screenshot 2025-08-14 205722.png" alt="GreenCare AI" className="h-6 w-6 object-contain" />
           <span className="text-xl font-bold text-agricultural">GreenCare AI</span>
         </div>
       </div>
@@ -181,15 +181,9 @@ const CropAnalyzer = () => {
               className="bg-gradient-to-r from-agricultural to-accent hover:opacity-90 text-agricultural-foreground font-semibold px-8 py-3 shadow-agricultural"
             >
               {isAnalyzing ? (
-                <>
-                  <Leaf className="mr-2 h-4 w-4 animate-spin" />
-                  Analyzing...
-                </>
+                <>Analyzing...</>
               ) : (
-                <>
-                  <Leaf className="mr-2 h-4 w-4" />
-                  Analyze Crop
-                </>
+                <>Analyze Crop</>
               )}
             </Button>
           </div>
