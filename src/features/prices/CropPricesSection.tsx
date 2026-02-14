@@ -13,10 +13,10 @@ export function CropPricesSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [marketFilter, setMarketFilter] = useState('');
-  const [sortConfig, setSortConfig] = useState<{ 
-    key: keyof CropPrice; 
-    direction: 'asc' | 'desc' 
+  const [marketFilter, setMarketFilter] = useState('all');
+  const [sortConfig, setSortConfig] = useState<{
+    key: keyof CropPrice;
+    direction: 'asc' | 'desc'
   } | null>(null);
 
   const loadPrices = async () => {
@@ -42,17 +42,17 @@ export function CropPricesSection() {
 
   const filteredPrices = prices.filter(price => {
     const matchesSearch = price.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         price.market.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesMarket = !marketFilter || price.market === marketFilter;
+      price.market.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesMarket = marketFilter === 'all' || price.market === marketFilter;
     return matchesSearch && matchesMarket;
   });
 
   const sortedPrices = [...filteredPrices].sort((a, b) => {
     if (!sortConfig) return 0;
-    
+
     const aValue = a[sortConfig.key];
     const bValue = b[sortConfig.key];
-    
+
     if (aValue < bValue) {
       return sortConfig.direction === 'asc' ? -1 : 1;
     }
@@ -96,9 +96,9 @@ export function CropPricesSection() {
         <AlertTitle>Error</AlertTitle>
         <AlertDescription>
           {error}
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             className="mt-2"
             onClick={loadPrices}
             disabled={loading}
@@ -118,7 +118,7 @@ export function CropPricesSection() {
             <TrendingUp className="h-5 w-5 text-green-600" />
             <CardTitle>Today's Crop Prices</CardTitle>
           </div>
-          
+
           <div className="flex flex-wrap gap-2">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -130,7 +130,7 @@ export function CropPricesSection() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            
+
             <Select value={marketFilter} onValueChange={setMarketFilter}>
               <SelectTrigger className="w-[180px]">
                 <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function CropPricesSection() {
                 </div>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Markets</SelectItem>
+                <SelectItem value="all">All Markets</SelectItem>
                 {markets.map((market) => (
                   <SelectItem key={market} value={market}>
                     {market}
@@ -147,10 +147,10 @@ export function CropPricesSection() {
                 ))}
               </SelectContent>
             </Select>
-            
-            <Button 
-              variant="outline" 
-              size="icon" 
+
+            <Button
+              variant="outline"
+              size="icon"
               onClick={loadPrices}
               disabled={loading}
               title="Refresh prices"
@@ -164,7 +164,7 @@ export function CropPricesSection() {
           </div>
         </div>
       </CardHeader>
-      
+
       <CardContent className="flex-1 overflow-hidden">
         <div className="h-full overflow-auto">
           {loading && prices.length === 0 ? (
@@ -175,12 +175,12 @@ export function CropPricesSection() {
           ) : sortedPrices.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-muted-foreground">
               <p>No prices found</p>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setSearchTerm('');
-                  setMarketFilter('');
+                  setMarketFilter('all');
                 }}
                 className="mt-2"
               >
@@ -191,7 +191,7 @@ export function CropPricesSection() {
             <Table>
               <TableHeader className="sticky top-0 bg-background z-10">
                 <TableRow>
-                  <TableHead 
+                  <TableHead
                     className="cursor-pointer hover:bg-accent/50"
                     onClick={() => handleSort('name')}
                   >
@@ -201,7 +201,7 @@ export function CropPricesSection() {
                     </div>
                   </TableHead>
                   <TableHead className="text-right">
-                    <div 
+                    <div
                       className="flex items-center justify-end gap-1 cursor-pointer hover:bg-accent/50"
                       onClick={() => handleSort('price')}
                     >
@@ -210,7 +210,7 @@ export function CropPricesSection() {
                     </div>
                   </TableHead>
                   <TableHead className="text-right">
-                    <div 
+                    <div
                       className="flex items-center justify-end gap-1 cursor-pointer hover:bg-accent/50"
                       onClick={() => handleSort('change')}
                     >
@@ -219,7 +219,7 @@ export function CropPricesSection() {
                     </div>
                   </TableHead>
                   <TableHead className="text-right">
-                    <div 
+                    <div
                       className="flex items-center justify-end gap-1 cursor-pointer hover:bg-accent/50"
                       onClick={() => handleSort('market')}
                     >
@@ -261,9 +261,9 @@ export function CropPricesSection() {
                   </span>
                   <div className="flex items-center gap-2">
                     <span>Last updated: {new Date(prices[0]?.lastUpdated || new Date()).toLocaleString('en-IN')}</span>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       className="h-6 text-xs"
                       onClick={loadPrices}
                       disabled={loading}

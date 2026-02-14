@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { User, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useUser } from "@/contexts/UserContext";
 import {
   Dialog,
   DialogContent,
@@ -14,12 +15,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const LoginForm = () => {
+  const { user, updateUser } = useUser();
   const [formData, setFormData] = useState({
-    email: "",
-    username: "",
-    location: "",
-    landArea: ""
+    email: user?.email || "",
+    username: user?.username || "",
+    location: user?.location || "",
+    landArea: user?.landArea || ""
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        email: user.email,
+        username: user.username,
+        location: user.location,
+        landArea: user.landArea
+      });
+    }
+  }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -31,8 +44,8 @@ const LoginForm = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle form submission
-    console.log("Login form submitted:", formData);
+    updateUser(formData);
+    console.log("Login form submitted and saved:", formData);
   };
 
   return (
@@ -95,13 +108,14 @@ const LoginForm = () => {
 };
 
 const NavBar = () => {
+  const { user } = useUser();
   const location = useLocation();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  
+
   const navItems = [
     { path: "/", label: "Home" },
     { path: "/crop-analysis", label: "Crop Analysis" },
-    { path: "/agri-tech", label: "Agri-Tech" },
+    { path: "/agnews", label: "Agnews" },
     { path: "/crop-market", label: "Crop Market" },
     { path: "/about", label: "About" },
   ];
@@ -112,7 +126,7 @@ const NavBar = () => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="text-2xl font-bold text-gray-900">
-            GreenCare AI
+            Crop-Scout
           </Link>
 
           {/* Desktop Navigation */}
@@ -121,27 +135,26 @@ const NavBar = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-gray-600 hover:text-green-600 transition-colors text-sm font-medium ${
-                  location.pathname === item.path ? "text-green-600" : ""
-                }`}
+                className={`text-gray-600 hover:text-green-600 transition-colors text-sm font-medium ${location.pathname === item.path ? "text-green-600" : ""
+                  }`}
               >
                 {item.label}
               </Link>
             ))}
             <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
               <DialogTrigger asChild>
-                <Button 
+                <Button
                   variant="outline"
                   className="ml-4 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-6 py-2 h-auto"
                 >
-                  <User className="h-4 w-4 mr-2" /> User Login
+                  <User className="h-4 w-4 mr-2" /> {user ? `Hello, ${user.username}` : "User Login"}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle>Farmer Login / Register</DialogTitle>
+                  <DialogTitle>{user ? "Update Farmer Profile" : "Farmer Login / Register"}</DialogTitle>
                   <DialogDescription>
-                    Enter your details to access your account or create a new one.
+                    {user ? "Update your details below." : "Enter your details to access your account or create a new one."}
                   </DialogDescription>
                 </DialogHeader>
                 <LoginForm />

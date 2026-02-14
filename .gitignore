@@ -1,3 +1,10 @@
+# Environment Variables - CRITICAL: NEVER COMMIT
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
 # Logs
 logs
 *.log
@@ -7,10 +14,29 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
 dist
 dist-ssr
 *.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+ml-backend/venv/
+ml-backend/env/
+
+# ML Models and Training Data (large files)
+ml-backend/app/models/*.h5
+ml-backend/app/models/*.pkl
+ml-backend/training/data/
+ml-backend/training/*.png
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +48,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Supabase
+.supabase/
+
+# OS
+Thumbs.db

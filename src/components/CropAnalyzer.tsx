@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Camera, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft } from 'lucide-react';
+import { Upload, Camera, AlertTriangle, CheckCircle, ShoppingCart, Download, ArrowLeft, Leaf } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import diseaseImage from '@/assets/disease-sample.jpg';
@@ -57,7 +57,7 @@ const CropAnalyzer = () => {
     }
 
     setIsAnalyzing(true);
-    
+
     // Simulate AI analysis delay
     setTimeout(() => {
       // Mock diagnosis result
@@ -99,10 +99,10 @@ const CropAnalyzer = () => {
           }
         ]
       };
-      
+
       setDiagnosis(mockDiagnosis);
       setIsAnalyzing(false);
-      
+
       toast({
         title: "Analysis Complete",
         description: "Your crop has been successfully analyzed!",
@@ -123,8 +123,8 @@ const CropAnalyzer = () => {
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       {/* Header with logo and back button */}
       <div className="flex items-center justify-between mb-6">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => navigate('/')}
           className="flex items-center gap-2"
         >
@@ -132,8 +132,8 @@ const CropAnalyzer = () => {
           Back to Home
         </Button>
         <div className="flex items-center gap-2">
-          <img src="/Screenshot 2025-08-14 205722.png" alt="GreenCare AI" className="h-6 w-6 object-contain" />
-          <span className="text-xl font-bold text-agricultural">GreenCare AI</span>
+          <img src="/Screenshot 2025-08-14 205722.png" alt="Crop-Scout" className="h-6 w-6 object-contain" />
+          <span className="text-xl font-bold text-agricultural">Crop-Scout</span>
         </div>
       </div>
       {/* Upload Section */}
@@ -174,8 +174,8 @@ const CropAnalyzer = () => {
                 </>
               )}
             </label>
-            
-            <Button 
+
+            <Button
               onClick={analyzeCrop}
               disabled={!selectedImage || isAnalyzing}
               className="bg-gradient-to-r from-agricultural to-accent hover:opacity-90 text-agricultural-foreground font-semibold px-8 py-3 shadow-agricultural"
@@ -280,8 +280,8 @@ const CropAnalyzer = () => {
                       <p>Active: {solution.activeIngredient}</p>
                       <p>Manufacturer: {solution.manufacturer}</p>
                     </div>
-                    <Button 
-                      size="sm" 
+                    <Button
+                      size="sm"
                       className="mt-3 bg-earth hover:bg-earth/90 text-white"
                     >
                       <ShoppingCart className="h-4 w-4 mr-2" />

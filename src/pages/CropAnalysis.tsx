@@ -294,6 +294,18 @@ ${diagnosis.commercial_products.map(p => `
     URL.revokeObjectURL(url);
   };
 
+  const getShoppingLink = (product: any, platform: 'amazon' | 'flipkart' | 'bigbasket') => {
+    const searchQuery = encodeURIComponent(`${product.product_name} ${product.brand}`);
+
+    if (platform === 'amazon') {
+      return product.amazon_link !== '#' ? product.amazon_link : `https://www.amazon.in/s?k=${searchQuery}`;
+    } else if (platform === 'flipkart') {
+      return product.flipkart_link !== '#' ? product.flipkart_link : `https://www.flipkart.com/search?q=${searchQuery}`;
+    } else {
+      return product.bigbasket_link !== '#' ? product.bigbasket_link : `https://www.bigbasket.com/ps/?q=${encodeURIComponent(product.product_name)}`;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
 
@@ -609,19 +621,19 @@ ${diagnosis.commercial_products.map(p => `
                       </div>
                       <div className="flex gap-2 mt-3">
                         <Button size="sm" variant="outline" asChild className="flex-1">
-                          <a href={product.amazon_link} target="_blank" rel="noopener noreferrer">
+                          <a href={getShoppingLink(product, 'amazon')} target="_blank" rel="noopener noreferrer">
                             <ShoppingCart className="w-4 h-4 mr-2" />
                             Amazon
                           </a>
                         </Button>
                         <Button size="sm" variant="outline" asChild className="flex-1">
-                          <a href={product.flipkart_link} target="_blank" rel="noopener noreferrer">
+                          <a href={getShoppingLink(product, 'flipkart')} target="_blank" rel="noopener noreferrer">
                             <ShoppingCart className="w-4 h-4 mr-2" />
                             Flipkart
                           </a>
                         </Button>
                         <Button size="sm" variant="outline" asChild className="flex-1">
-                          <a href={product.bigbasket_link} target="_blank" rel="noopener noreferrer">
+                          <a href={getShoppingLink(product, 'bigbasket')} target="_blank" rel="noopener noreferrer">
                             <ShoppingCart className="w-4 h-4 mr-2" />
                             BigBasket
                           </a>

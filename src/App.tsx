@@ -6,10 +6,12 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import NavBar from "./components/NavBar";
 import Home from "./pages/Home";
 import CropAnalysis from "./pages/CropAnalysis";
-import AgriTech from "./pages/AgriTech";
+import Agnews from "./pages/Agnews";
 import CropMarket from "./pages/CropMarket";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
+
+import { UserProvider } from "./contexts/UserContext";
 
 const queryClient = new QueryClient();
 
@@ -21,7 +23,7 @@ const AppContent = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/crop-analysis" element={<CropAnalysis />} />
-          <Route path="/agri-tech" element={<AgriTech />} />
+          <Route path="/agnews" element={<Agnews />} />
           <Route path="/crop-market" element={<CropMarket />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
@@ -33,13 +35,15 @@ const AppContent = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
-    </TooltipProvider>
+    <UserProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </TooltipProvider>
+    </UserProvider>
   </QueryClientProvider>
 );
 

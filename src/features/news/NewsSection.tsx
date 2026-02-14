@@ -36,9 +36,9 @@ export function NewsSection() {
         <AlertTitle>Error</AlertTitle>
         <AlertDescription>
           {error}
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             className="mt-2"
             onClick={loadNews}
             disabled={loading}
@@ -56,14 +56,14 @@ export function NewsSection() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Newspaper className="h-5 w-5 text-green-600" />
-            <CardTitle>Latest in Agri-Tech</CardTitle>
+            <CardTitle>Agnews</CardTitle>
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={loadNews} 
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={loadNews}
             disabled={loading}
-            className="h-8 w-8 p-0" 
+            className="h-8 w-8 p-0"
             title="Refresh news"
           >
             {loading ? (
@@ -99,26 +99,26 @@ export function NewsSection() {
                       {item.description}
                     </p>
                   )}
-                  <a 
-                    href={item.url} 
+                  <a
+                    href={item.url}
                     className="text-sm text-green-600 hover:underline inline-flex items-center gap-1 mt-1"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     Read more
-                    <svg 
-                      xmlns="http://www.w3.org/2000/svg" 
-                      width="12" 
-                      height="12" 
-                      viewBox="0 0 24 24" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      strokeWidth="2" 
-                      strokeLinecap="round" 
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
                       strokeLinejoin="round"
                       className="ml-0.5"
                     >
-                      <path d="M7 7h10v10M7 17 17 7"/>
+                      <path d="M7 7h10v10M7 17 17 7" />
                     </svg>
                   </a>
                 </div>
